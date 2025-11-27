@@ -1,17 +1,26 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>
-      Tab 1
-    </ion-title>
+    <ion-title>Dashboard</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content>
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Tab 1</ion-title>
+      <ion-title size="large">Dashboard</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <app-explore-container name="Tab 1 page"></app-explore-container>
+  <div class="dashboard-container">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Control de Producción de Café</ion-card-title>
+        <ion-card-subtitle>Panel Principal</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        Bienvenido al sistema de control de producción de café. 
+        Desde aquí podrás monitorear y gestionar toda la producción.
+      </ion-card-content>
+    </ion-card>
+  </div>
 </ion-content>
