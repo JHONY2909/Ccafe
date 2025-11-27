@@ -1,0 +1,7 @@
+{
+  "name": "control-produccion-cafe",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
