@@ -1,0 +1,215 @@
+<!-- Header de la tabla -->
+<div class="data-table-header" *ngIf="showHeader">
+  <div class="header-info">
+    <ion-label class="table-title">
+      <h3>{{ data.length }} elementos</h3>
+    </ion-label>
+    
+    <!-- Control de selección global -->
+    <ion-checkbox 
+      *ngIf="selectable && sortedData.length > 0"
+      [(ngModel)]="selectedAll"
+      (ionChange)="toggleSelectAll($event)"
+      class="select-all-checkbox">
+    </ion-checkbox>
+  </div>
+</div>
+
+<!-- Loading state -->
+<div *ngIf="loading" class="loading-container">
+  <ion-spinner name="dots" color="primary"></ion-spinner>
+  <ion-label>Cargando datos...</ion-label>
+</div>
+
+<!-- Tabla para desktop -->
+<div class="table-container desktop-table" [class.compact]="compact" *ngIf="!loading">
+  <div class="table-wrapper" [style.max-height]="maxHeight">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <!-- Checkbox de selección para cada fila -->
+          <th *ngIf="selectable" class="select-column">
+            <ion-checkbox 
+              [(ngModel)]="selectedAll"
+              (ionChange)="toggleSelectAll($event)">
+            </ion-checkbox>
+          </th>
+          
+          <!-- Headers de columnas -->
+          <th 
+            *ngFor="let column of visibleColumns; trackBy: trackByKey"
+            [class.sortable]="column.sortable !== false"
+            [class.sorted]="isSortedBy(column)"
+            [style.width]="column.width"
+            [class]="column.cssClass"
+            (click)="sortByColumn(column)">
+            <div class="column-header">
+              <span class="column-title">{{ column.title }}</span>
+              <ion-icon 
+                *ngIf="column.sortable !== false"
+                [name]="getSortIcon(column)"
+                class="sort-icon">
+              </ion-icon>
+            </div>
+          </th>
+          
+          <!-- Columna de acciones -->
+          <th *ngIf="showRowActions && rowActions.length > 0" class="actions-column">
+            <ion-label>Acciones</ion-label>
+          </th>
+        </tr>
+      </thead>
+      
+      <tbody>
+        <tr 
+          *ngFor="let item of sortedData; trackBy: trackByItemId"
+          class="table-row"
+          [class.selected]="isSelected(item)"
+          [class.compact]="compact"
+          (click)="onRowClick(item)">
+          
+          <!-- Checkbox de selección -->
+          <td *ngIf="selectable" class="select-cell">
+            <ion-checkbox 
+              [checked]="isSelected(item)"
+              (ionChange)="toggleRowSelection(item, $event)">
+            </ion-checkbox>
+          </td>
+          
+          <!-- Celdas de datos -->
+          <td 
+            *ngFor="let column of visibleColumns; trackBy: trackByKey"
+            [class]="column.cssClass">
+            <ng-container *ngIf="getColumnTemplate(column) as template; else defaultCell">
+              <ng-container 
+                [ngTemplateOutlet]="template" 
+                [ngTemplateOutletContext]="{ item: item, value: formatCellValue(column, item) }">
+              </ng-container>
+            </ng-container>
+            
+            <ng-template #defaultCell>
+              <span class="cell-content">{{ formatCellValue(column, item) }}</span>
+            </ng-template>
+          </td>
+          
+          <!-- Acciones de fila -->
+          <td *ngIf="showRowActions && rowActions.length > 0" class="actions-cell">
+            <div class="row-actions">
+              <ion-button 
+                *ngFor="let action of rowActions; trackBy: trackByActionId"
+                [color]="action.color || 'medium'"
+                [disabled]="action.enabled && !action.enabled(item)"
+                size="small"
+                fill="clear"
+                (click)="executeRowAction(action, item, $event)"
+                class="row-action-button">
+                <ion-icon [name]="action.icon" slot="icon-only"></ion-icon>
+              </ion-button>
+            </div>
+          </td>
+        </tr>
+        
+        <!-- Fila vacía -->
+        <tr *ngIf="sortedData.length === 0" class="empty-row">
+          <td [attr.colspan]="visibleColumns.length + (selectable ? 1 : 0) + (showRowActions && rowActions.length > 0 ? 1 : 0)" class="empty-cell">
+            <div class="empty-message">
+              <ion-icon name="folder-open-outline" size="large" color="medium"></ion-icon>
+              <ion-label>{{ emptyMessage }}</ion-label>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Vista de cards para móvil -->
+<div class="mobile-cards" *ngIf="!loading">
+  <div 
+    *ngFor="let item of sortedData; trackBy: trackByItemId"
+    class="data-card"
+    [class.selected]="isSelected(item)"
+    [class.compact]="compact"
+    (click)="onRowClick(item)">
+    
+    <!-- Header del card -->
+    <div class="card-header">
+      <div class="card-title">
+        <h3>{{ item.nombre || item.name || 'Elemento' }}</h3>
+      </div>
+      
+      <div class="card-actions">
+        <!-- Checkbox de selección -->
+        <ion-checkbox 
+          *ngIf="selectable"
+          [checked]="isSelected(item)"
+          (ionChange)="toggleRowSelection(item, $event)"
+          (click)="$event.stopPropagation()">
+        </ion-checkbox>
+        
+        <!-- Acciones de fila -->
+        <ion-button 
+          *ngIf="showRowActions && rowActions.length > 0"
+          [color]="'medium'"
+          size="small"
+          fill="clear"
+          (click)="showActionsForItem(item, $event)"
+          [attr.id]="'actions-trigger-' + (item.id || item.name || item.nombre)">
+          <ion-icon name="ellipsis-vertical" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+    
+    <!-- Contenido del card -->
+    <div class="card-content">
+      <div 
+        *ngFor="let column of visibleColumns; trackBy: trackByKey"
+        class="card-field">
+        <div class="field-label">{{ column.title }}</div>
+        <div class="field-value">
+          <ng-container *ngIf="getColumnTemplate(column) as template; else defaultField">
+            <ng-container 
+              [ngTemplateOutlet]="template" 
+              [ngTemplateOutletContext]="{ item: item, value: formatCellValue(column, item) }">
+            </ng-container>
+          </ng-container>
+          
+          <ng-template #defaultField>
+            <span class="field-content">{{ formatCellValue(column, item) }}</span>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Mensaje vacío en móvil -->
+  <div *ngIf="sortedData.length === 0" class="empty-cards">
+    <ion-icon name="folder-open-outline" size="large" color="medium"></ion-icon>
+    <ion-label>{{ emptyMessage }}</ion-label>
+  </div>
+</div>
+
+<!-- Popover de acciones para móvil -->
+<ion-popover 
+  *ngIf="showRowActions && rowActions.length > 0"
+  [trigger]="'actions-trigger-' + (selectedItemId || '')"
+  trigger-action="click">
+  <ng-template>
+    <ion-content>
+      <ion-list>
+        <ion-item 
+          *ngFor="let action of rowActions; trackBy: trackByActionId"
+          [disabled]="selectedItem && action.enabled && !action.enabled(selectedItem)"
+          (click)="executeRowAction(action, selectedItem, $event)">
+          <ion-icon [name]="action.icon" [color]="action.color || 'medium'" slot="start"></ion-icon>
+          <ion-label>{{ action.label }}</ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-content>
+  </ng-template>
+</ion-popover>
+
+<!-- Template por defecto para celdas -->
+<ng-template #defaultCell let-item="item" let-value="value">
+  <span class="cell-content">{{ value }}</span>
+</ng-template>

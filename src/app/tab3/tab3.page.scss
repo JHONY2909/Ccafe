@@ -1,7 +1,220 @@
-.reports-container {
+.reportes-container {
   padding: 16px;
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-ion-card {
-  margin: 16px 0;
+.filtros-card {
+  ion-card-header {
+    padding-bottom: 8px;
+  }
+
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.filtros-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filtro-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  ion-label {
+    font-size: 0.9em;
+    font-weight: 500;
+    color: var(--ion-color-medium);
+  }
+
+  ion-input, ion-select {
+    --padding-start: 12px;
+    --padding-end: 12px;
+    border: 1px solid var(--ion-color-light);
+    border-radius: 8px;
+  }
+}
+
+.filtro-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.resumen-card {
+  .resumen-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+
+    @media (max-width: 768px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .resumen-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: rgba(var(--ion-color-light-rgb), 0.3);
+    border-radius: 8px;
+
+    ion-icon {
+      font-size: 24px;
+      min-width: 24px;
+    }
+
+    .resumen-content {
+      flex: 1;
+    }
+
+    .resumen-label {
+      font-size: 0.8em;
+      color: var(--ion-color-medium);
+      margin-bottom: 2px;
+    }
+
+    .resumen-value {
+      font-size: 1em;
+      font-weight: 600;
+      color: var(--ion-color-dark);
+    }
+  }
+}
+
+.registros-container {
+  ion-item-group {
+    margin-bottom: 8px;
+
+    ion-item-divider {
+      background: rgba(var(--ion-color-light-rgb), 0.5);
+      --padding-start: 16px;
+      --padding-end: 16px;
+    }
+
+    ion-item {
+      --padding-start: 16px;
+      --padding-end: 8px;
+      margin-bottom: 1px;
+
+      .registro-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+
+        h2 {
+          margin: 0;
+          font-size: 1.1em;
+          font-weight: 600;
+        }
+
+        ion-chip {
+          font-size: 0.8em;
+        }
+      }
+
+      .registro-details {
+        display: grid;
+        gap: 4px;
+        margin-bottom: 8px;
+
+        p {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 0;
+          font-size: 0.9em;
+          color: var(--ion-color-medium);
+
+          ion-icon {
+            font-size: 16px;
+            min-width: 16px;
+          }
+
+          &.ganancia-positiva {
+            color: var(--ion-color-success);
+            font-weight: 500;
+          }
+
+          &.ganancia-negativa {
+            color: var(--ion-color-danger);
+            font-weight: 500;
+          }
+        }
+      }
+
+      .registro-footer {
+        display: flex;
+        justify-content: flex-end;
+
+        small {
+          color: var(--ion-color-medium);
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+      }
+    }
+  }
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  text-align: center;
+
+  ion-spinner {
+    margin-bottom: 16px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 1em;
+    color: var(--ion-color-medium);
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  text-align: center;
+  padding: 40px 20px;
+
+  ion-icon {
+    margin-bottom: 24px;
+  }
+
+  h3 {
+    margin: 0 0 16px 0;
+    font-size: 1.2em;
+    color: var(--ion-color-medium);
+  }
+
+  p {
+    margin: 8px 0;
+    line-height: 1.5;
+    color: var(--ion-color-medium);
+  }
 }

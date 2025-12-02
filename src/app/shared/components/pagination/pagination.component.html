@@ -1,0 +1,235 @@
+<!-- Contenedor principal de paginación -->
+<div class="pagination-wrapper" [class]="getContainerClass()" [class]="getStyleClass()" *ngIf="config.totalPages > 1">
+  
+  <!-- Estilo: Solo anterior/siguiente -->
+  <div *ngIf="showPrevNextOnly" class="prev-next-only">
+    <ion-button 
+      fill="outline" 
+      size="small"
+      [disabled]="!hasPrevious"
+      (click)="goToPreviousPage()"
+      class="nav-button">
+      <ion-icon name="chevron-back" slot="start"></ion-icon>
+      Anterior
+    </ion-button>
+
+    <ion-label class="page-info-simple">
+      {{ config.currentPage }} de {{ config.totalPages }}
+    </ion-label>
+
+    <ion-button 
+      fill="outline" 
+      size="small"
+      [disabled]="!hasNext"
+      (click)="goToNextPage()"
+      class="nav-button">
+      Siguiente
+      <ion-icon name="chevron-forward" slot="end"></ion-icon>
+    </ion-button>
+  </div>
+
+  <!-- Estilo: Compacto -->
+  <div *ngIf="style === 'compact' && !showPrevNextOnly" class="compact-pagination">
+    <div class="compact-controls">
+      <!-- Información de elementos -->
+      <ion-label *ngIf="showItemInfo" class="item-info">
+        {{ getItemInfoText() }}
+      </ion-label>
+
+      <!-- Controles de página -->
+      <div class="page-controls">
+        <ion-button 
+          fill="clear" 
+          size="small"
+          [disabled]="!hasPrevious"
+          (click)="goToPreviousPage()"
+          class="nav-btn">
+          <ion-icon name="chevron-back"></ion-icon>
+        </ion-button>
+
+        <ion-select 
+          *ngIf="visiblePages.length > 0"
+          [value]="config.currentPage"
+          interface="popover"
+          class="page-select"
+          (ionChange)="goToPage($event.detail.value)">
+          <ion-select-option 
+            *ngFor="let page of visiblePages; trackBy: trackByPageNumber" 
+            [value]="page"
+            [disabled]="page < 0">
+            {{ formatPageLabel(page) }}
+          </ion-select-option>
+        </ion-select>
+
+        <ion-button 
+          fill="clear" 
+          size="small"
+          [disabled]="!hasNext"
+          (click)="goToNextPage()"
+          class="nav-btn">
+          <ion-icon name="chevron-forward"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estilo: Completo -->
+  <div *ngIf="style === 'full' && !showPrevNextOnly" class="full-pagination">
+    
+    <!-- Barra superior con información y controles -->
+    <div class="pagination-header">
+      <!-- Información de elementos -->
+      <div *ngIf="showItemInfo" class="item-info-section">
+        <ion-label class="item-info">{{ getItemInfoText() }}</ion-label>
+      </div>
+
+      <!-- Controles de tamaño de página y navegación rápida -->
+      <div class="controls-section">
+        <!-- Selector de tamaño de página -->
+        <div *ngIf="showPageSize" class="page-size-control">
+          <ion-label class="page-size-label">Mostrar:</ion-label>
+          <ion-select 
+            [value]="config.itemsPerPage"
+            interface="popover"
+            class="page-size-select"
+            (ionChange)="onPageSizeChange($event)">
+            <ion-select-option 
+              *ngFor="let option of pageSizeOptions; trackBy: trackByPageSize" 
+              [value]="option.value">
+              {{ option.label }}
+            </ion-select-option>
+          </ion-select>
+        </div>
+
+        <!-- Navegación rápida -->
+        <div *ngIf="showQuickNavigation" class="quick-navigation">
+          <ion-button 
+            fill="outline" 
+            size="small"
+            [disabled]="!hasPrevious"
+            (click)="goToFirstPage()"
+            class="quick-nav-btn">
+            <ion-icon name="play-skip-back" slot="icon-only"></ion-icon>
+          </ion-button>
+
+          <ion-button 
+            fill="outline" 
+            size="small"
+            [disabled]="!hasPrevious"
+            (click)="goToPreviousPage()"
+            class="quick-nav-btn">
+            <ion-icon name="chevron-back" slot="icon-only"></ion-icon>
+          </ion-button>
+
+          <ion-button 
+            fill="outline" 
+            size="small"
+            [disabled]="!hasNext"
+            (click)="goToNextPage()"
+            class="quick-nav-btn">
+            <ion-icon name="chevron-forward" slot="icon-only"></ion-icon>
+          </ion-button>
+
+          <ion-button 
+            fill="outline" 
+            size="small"
+            [disabled]="!hasNext"
+            (click)="goToLastPage()"
+            class="quick-nav-btn">
+            <ion-icon name="play-skip-forward" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+
+        <!-- Input directo de página -->
+        <div *ngIf="showPageInput" class="page-input-control">
+          <ion-label class="page-input-label">Ir a:</ion-label>
+          <div class="page-input-group" [formGroup]="pageInputForm">
+            <ion-input 
+              type="number"
+              min="1"
+              [max]="config.totalPages"
+              formControlName="pageInput"
+              class="page-input"
+              [class.invalid]="!isPageInputValid()"
+              (keyup.enter)="applyPageInput()"
+              placeholder="Página">
+            </ion-input>
+            <ion-button 
+              fill="solid" 
+              size="small"
+              [disabled]="!isPageInputValid()"
+              (click)="applyPageInput()"
+              class="apply-page-btn">
+              Ir
+            </ion-button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Páginas numeradas -->
+    <div class="page-numbers">
+      <div class="page-number-buttons">
+        <ion-button 
+          *ngFor="let page of visiblePages; trackBy: trackByPageNumber"
+          fill="clear"
+          size="small"
+          [disabled]="page < 0"
+          [color]="isCurrentPage(page) ? 'primary' : 'medium'"
+          [class.current]="isCurrentPage(page)"
+          [class.ellipsis]="page < 0"
+          (click)="page > 0 && goToPage(page)"
+          class="page-number-btn">
+          {{ formatPageLabel(page) }}
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Barra inferior con información resumida -->
+    <div class="pagination-footer">
+      <ion-label class="summary-info">
+        Página {{ config.currentPage }} de {{ config.totalPages }}
+      </ion-label>
+    </div>
+  </div>
+
+  <!-- Estilo: Minimal -->
+  <div *ngIf="style === 'minimal' && !showPrevNextOnly" class="minimal-pagination">
+    <div class="minimal-controls">
+      <ion-button 
+        fill="clear" 
+        size="small"
+        [disabled]="!hasPrevious"
+        (click)="goToPreviousPage()"
+        class="minimal-btn">
+        <ion-icon name="chevron-back" slot="icon-only"></ion-icon>
+      </ion-button>
+
+      <ion-button 
+        fill="clear" 
+        size="small"
+        [color]="isCurrentPage(page) ? 'primary' : 'medium'"
+        [class.current]="isCurrentPage(page)"
+        *ngFor="let page of visiblePages.slice(0, 3); trackBy: trackByPageNumber"
+        (click)="page > 0 && goToPage(page)"
+        [disabled]="page < 0"
+        class="minimal-btn">
+        {{ formatPageLabel(page) }}
+      </ion-button>
+
+      <ion-button 
+        fill="clear" 
+        size="small"
+        [disabled]="!hasNext"
+        (click)="goToNextPage()"
+        class="minimal-btn">
+        <ion-icon name="chevron-forward" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+</div>
+
+<!-- Mensaje cuando no hay paginación (solo una página) -->
+<div *ngIf="config.totalPages <= 1 && showItemInfo" class="no-pagination">
+  <ion-label class="no-pagination-text">{{ getItemInfoText() }}</ion-label>
+</div>

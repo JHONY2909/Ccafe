@@ -1,0 +1,251 @@
+<!-- Barra de búsqueda principal -->
+<ion-card class="search-bar-card">
+  <ion-card-content>
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12">
+          <ion-searchbar
+            [placeholder]="searchPlaceholder"
+            [formControl]="filterForm.get('search')"
+            debounce="300"
+            show-cancel-button="never"
+            class="main-searchbar">
+          </ion-searchbar>
+        </ion-col>
+      </ion-row>
+
+      <ion-row>
+        <ion-col size="12">
+          <div class="filter-header">
+            <ion-button 
+              fill="outline" 
+              size="small" 
+              color="medium"
+              (click)="toggleAdvancedFilters()"
+              class="advanced-toggle">
+              <ion-icon 
+                [name]="showAdvancedFilters ? 'chevron-up' : 'chevron-down'" 
+                slot="start">
+              </ion-icon>
+              Filtros Avanzados
+              <ion-badge 
+                *ngIf="getActiveFiltersCount() > 0" 
+                color="primary" 
+                class="filter-badge">
+                {{ getActiveFiltersCount() }}
+              </ion-badge>
+            </ion-button>
+
+            <div class="filter-actions" *ngIf="showClearButton || showApplyButton">
+              <ion-button 
+                *ngIf="showClearButton && hasActiveFilters" 
+                fill="outline" 
+                size="small" 
+                color="danger"
+                (click)="clearFilters()"
+                class="clear-button">
+                <ion-icon name="trash-outline" slot="start"></ion-icon>
+                Limpiar
+              </ion-button>
+
+              <ion-button 
+                *ngIf="showApplyButton && hasActiveFilters" 
+                fill="solid" 
+                size="small" 
+                color="primary"
+                (click)="applyFilters()"
+                class="apply-button">
+                <ion-icon name="checkmark-circle" slot="start"></ion-icon>
+                Aplicar
+              </ion-button>
+            </div>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </ion-card-content>
+</ion-card>
+
+<!-- Panel de filtros avanzados -->
+<ion-card 
+  *ngIf="showAdvancedFilters" 
+  class="advanced-filters-card"
+  [@slideInOut]>
+  <ion-card-header>
+    <ion-card-title>
+      <ion-icon name="funnel" slot="start"></ion-icon>
+      Filtros Avanzados
+    </ion-card-title>
+  </ion-card-header>
+
+  <ion-card-content>
+    <ion-grid>
+      <ion-row>
+        <ion-col 
+          size="12" 
+          sizeMd="6" 
+          sizeLg="4" 
+          *ngFor="let option of filterOptions; trackBy: trackByKey">
+          
+          <!-- Campo de texto -->
+          <ion-item 
+            *ngIf="option.type === 'text'" 
+            class="filter-item"
+            [class.active]="isFilterActive(option.key)">
+            <ion-label position="floating">{{ option.label }}</ion-label>
+            <ion-input 
+              [formControlName]="option.key"
+              [placeholder]="option.placeholder || option.label"
+              type="text">
+            </ion-input>
+            <ion-icon 
+              *ngIf="isFilterActive(option.key)" 
+              name="checkmark-circle" 
+              color="success" 
+              slot="end">
+            </ion-icon>
+          </ion-item>
+
+          <!-- Campo select -->
+          <ion-item 
+            *ngIf="option.type === 'select'" 
+            class="filter-item"
+            [class.active]="isFilterActive(option.key)">
+            <ion-label position="floating">{{ option.label }}</ion-label>
+            <ion-select 
+              [formControlName]="option.key"
+              [interface]="'popover'"
+              [placeholder]="option.placeholder || option.label">
+              <ion-select-option 
+                *ngFor="let opt of option.options; trackBy: trackByValue" 
+                [value]="opt.value">
+                {{ opt.label }}
+              </ion-select-option>
+            </ion-select>
+            <ion-icon 
+              *ngIf="isFilterActive(option.key)" 
+              name="checkmark-circle" 
+              color="success" 
+              slot="end">
+            </ion-icon>
+          </ion-item>
+
+          <!-- Campo numérico -->
+          <ion-item 
+            *ngIf="option.type === 'number'" 
+            class="filter-item"
+            [class.active]="isFilterActive(option.key)">
+            <ion-label position="floating">{{ option.label }}</ion-label>
+            <ion-input 
+              [formControlName]="option.key"
+              [placeholder]="option.placeholder || option.label"
+              type="number"
+              [min]="option.min"
+              [max]="option.max">
+            </ion-input>
+            <ion-icon 
+              *ngIf="isFilterActive(option.key)" 
+              name="checkmark-circle" 
+              color="success" 
+              slot="end">
+            </ion-icon>
+          </ion-item>
+
+          <!-- Campo de fecha -->
+          <ion-item 
+            *ngIf="option.type === 'date'" 
+            class="filter-item"
+            [class.active]="isFilterActive(option.key)">
+            <ion-label position="floating">{{ option.label }}</ion-label>
+            <ion-input 
+              [formControlName]="option.key"
+              [placeholder]="option.placeholder || option.label"
+              type="date">
+            </ion-input>
+            <ion-icon 
+              *ngIf="isFilterActive(option.key)" 
+              name="checkmark-circle" 
+              color="success" 
+              slot="end">
+            </ion-icon>
+          </ion-item>
+
+          <!-- Campo de rango -->
+          <div 
+            *ngIf="option.type === 'range'" 
+            class="range-filter"
+            [class.active]="isFilterActive(option.key)">
+            <ion-label class="range-label">{{ option.label }}</ion-label>
+            
+            <ion-grid class="range-grid">
+              <ion-row>
+                <ion-col size="6">
+                  <ion-item class="range-min">
+                    <ion-label position="floating">Mín</ion-label>
+                    <ion-input 
+                      [formControlName]="option.key + '_min'"
+                      type="number"
+                      [placeholder]="'Mínimo'"
+                      [min]="option.min"
+                      [max]="option.max">
+                    </ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="6">
+                  <ion-item class="range-max">
+                    <ion-label position="floating">Máx</ion-label>
+                    <ion-input 
+                      [formControlName]="option.key + '_max'"
+                      type="number"
+                      [placeholder]="'Máximo'"
+                      [min]="option.min"
+                      [max]="option.max">
+                    </ion-input>
+                  </ion-item>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+
+            <ion-icon 
+              *ngIf="isFilterActive(option.key)" 
+              name="checkmark-circle" 
+              color="success" 
+              class="range-success-icon">
+            </ion-icon>
+          </div>
+
+        </ion-col>
+      </ion-row>
+
+      <!-- Resumen de filtros activos -->
+      <ion-row *ngIf="hasActiveFilters">
+        <ion-col size="12">
+          <div class="active-filters-summary">
+            <ion-label class="summary-label">Filtros Activos:</ion-label>
+            <div class="active-filter-tags">
+              <ion-chip 
+                *ngFor="let key of objectKeys(currentFilters)" 
+                color="primary" 
+                outline="true"
+                class="filter-chip">
+                <ion-label>
+                  {{ getFilterDisplayName(key) }}: {{ getFilterDisplayValue(key) }}
+                </ion-label>
+                <ion-icon 
+                  name="close-circle" 
+                  (click)="clearSpecificFilter(key)">
+                </ion-icon>
+              </ion-chip>
+            </div>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </ion-card-content>
+</ion-card>
+
+<!-- Indicador de estado de carga -->
+<div *ngIf="false" class="filter-loading">
+  <ion-spinner name="dots"></ion-spinner>
+  <ion-label>Aplicando filtros...</ion-label>
+</div>

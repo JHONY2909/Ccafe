@@ -1,0 +1,382 @@
+// Componente de Filtro Avanzado
+// Estilos responsivos y modernos para filtros dinámicos
+
+// Variables de diseño
+$filter-primary: var(--ion-color-primary);
+$filter-success: var(--ion-color-success);
+$filter-medium: var(--ion-color-medium);
+$filter-light: var(--ion-color-light);
+
+// Card principal de búsqueda
+.search-bar-card {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--ion-color-light);
+
+  ion-card-content {
+    padding: 12px;
+  }
+
+  .main-searchbar {
+    --background: var(--ion-color-light);
+    --border-radius: 8px;
+    --placeholder-color: var(--ion-color-medium);
+    --color: var(--ion-color-dark);
+    
+    margin-bottom: 8px;
+  }
+}
+
+// Header de filtros con botones de acción
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .advanced-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .filter-badge {
+      margin-left: 4px;
+      font-size: 12px;
+      min-width: 18px;
+      height: 18px;
+    }
+  }
+
+  .filter-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+
+    .clear-button,
+    .apply-button {
+      min-width: 80px;
+    }
+  }
+}
+
+// Card de filtros avanzados
+.advanced-filters-card {
+  margin: 8px 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  animation: slideIn 0.3s ease-out;
+
+  ion-card-header {
+    padding-bottom: 8px;
+
+    ion-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ion-color-dark);
+    }
+  }
+
+  ion-card-content {
+    padding-top: 0;
+  }
+}
+
+// Items de filtro individuales
+.filter-item {
+  --background: var(--ion-color-light);
+  --border-radius: 8px;
+  margin-bottom: 12px;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+
+  &:hover {
+    --border-color: var(--ion-color-medium);
+  }
+
+  &.active {
+    --border-color: var(--filter-primary);
+    background: rgba(var(--ion-color-primary-rgb), 0.05);
+    
+    ion-label {
+      color: var(--filter-primary);
+    }
+  }
+
+  ion-label {
+    font-weight: 500;
+    color: var(--ion-color-dark);
+  }
+
+  ion-input,
+  ion-select {
+    --background: transparent;
+  }
+
+  ion-icon[slot="end"] {
+    color: var(--filter-success);
+  }
+}
+
+// Filtros de rango especiales
+.range-filter {
+  background: var(--ion-color-light);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+  position: relative;
+
+  &:hover {
+    border-color: var(--ion-color-medium);
+  }
+
+  &.active {
+    border-color: var(--filter-primary);
+    background: rgba(var(--ion-color-primary-rgb), 0.05);
+  }
+
+  .range-label {
+    font-weight: 500;
+    color: var(--ion-color-dark);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .range-grid {
+    margin: 0 -4px;
+
+    .range-min,
+    .range-max {
+      --background: transparent;
+      --border-radius: 6px;
+      margin: 0 4px;
+      --border-color: var(--ion-color-light);
+      
+      ion-label {
+        color: var(--ion-color-medium);
+        font-size: 12px;
+      }
+
+      ion-input {
+        --background: var(--ion-color-light);
+        --border-radius: 6px;
+      }
+    }
+  }
+
+  .range-success-icon {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    color: var(--filter-success);
+  }
+}
+
+// Resumen de filtros activos
+.active-filters-summary {
+  background: rgba(var(--ion-color-success-rgb), 0.1);
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid rgba(var(--ion-color-success-rgb), 0.2);
+  margin-top: 16px;
+
+  .summary-label {
+    font-weight: 600;
+    color: var(--ion-color-success);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .active-filter-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .filter-chip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      --border-color: var(--filter-primary);
+      --color: var(--filter-primary);
+
+      ion-label {
+        font-weight: 500;
+      }
+
+      ion-icon {
+        font-size: 16px;
+        cursor: pointer;
+        opacity: 0.7;
+        transition: opacity 0.2s ease;
+
+        &:hover {
+          opacity: 1;
+        }
+      }
+    }
+  }
+}
+
+// Indicador de carga
+.filter-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  color: var(--ion-color-medium);
+
+  ion-spinner {
+    width: 20px;
+    height: 20px;
+  }
+
+  ion-label {
+    font-size: 14px;
+  }
+}
+
+// Animaciones
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .search-bar-card {
+    ion-card-content {
+      padding: 8px;
+    }
+  }
+
+  .filter-header {
+    flex-direction: column;
+    align-items: stretch;
+
+    .advanced-toggle {
+      justify-content: center;
+    }
+
+    .filter-actions {
+      justify-content: center;
+    }
+  }
+
+  .advanced-filters-card {
+    margin: 4px 0;
+    
+    ion-card-header {
+      padding: 12px 12px 8px;
+    }
+
+    ion-card-content {
+      padding: 0 12px 12px;
+    }
+  }
+
+  .filter-item {
+    margin-bottom: 8px;
+  }
+
+  .range-filter {
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+
+  .active-filters-summary {
+    padding: 8px;
+    margin-top: 12px;
+
+    .active-filter-tags {
+      justify-content: center;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .filter-header {
+    .filter-actions {
+      flex-direction: column;
+      
+      .clear-button,
+      .apply-button {
+        width: 100%;
+      }
+    }
+  }
+
+  .range-filter {
+    .range-grid {
+      ion-col {
+        padding: 0 2px;
+      }
+    }
+  }
+
+  .active-filters-summary {
+    .active-filter-tags {
+      flex-direction: column;
+      
+      .filter-chip {
+        justify-content: center;
+      }
+    }
+  }
+}
+
+// Estados de hover para mejor UX
+.filter-item:hover,
+.range-filter:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+// Transiciones suaves
+.filter-item,
+.range-filter,
+.filter-chip {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// Focus states para accesibilidad
+.filter-item:focus-within,
+.range-filter:focus-within {
+  border-color: var(--filter-primary);
+  box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.1);
+}
+
+// Tema oscuro
+@media (prefers-color-scheme: dark) {
+  .search-bar-card {
+    background: var(--ion-color-dark);
+    border-bottom-color: var(--ion-color-dark);
+  }
+
+  .advanced-filters-card {
+    background: var(--ion-color-dark);
+  }
+
+  .filter-item,
+  .range-filter {
+    --background: var(--ion-color-dark);
+    --border-color: var(--ion-color-dark);
+    
+    &:hover {
+      --border-color: var(--ion-color-medium);
+    }
+  }
+}

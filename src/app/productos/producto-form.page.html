@@ -1,0 +1,83 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button color="medium" (click)="cancelar()">
+        <ion-icon name="arrow-back"></ion-icon>
+        Cancelar
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ tituloPagina }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button color="primary" (click)="guardar()" [disabled]="!productoForm.valid">
+        <ion-icon name="checkmark"></ion-icon>
+        Guardar
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="formulario-content">
+  <form [formGroup]="productoForm" novalidate>
+    
+    <!-- Campo Nombre -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">Nombre del Producto *</ion-label>
+      <ion-input
+        type="text"
+        formControlName="nombre"
+        placeholder="Ej: Café Americano"
+        [class.invalid]="tieneError('nombre')">
+      </ion-input>
+      <ion-text color="danger" *ngIf="tieneError('nombre')">
+        {{ getErrorMessage('nombre') }}
+      </ion-text>
+    </ion-item>
+
+    <!-- Campo Categoría -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">Categoría *</ion-label>
+      <ion-select
+        formControlName="categoria"
+        placeholder="Selecciona una categoría"
+        interface="popover"
+        [class.invalid]="tieneError('categoria')">
+        <ion-select-option *ngFor="let categoria of categorias" [value]="categoria">
+          {{ categoria }}
+        </ion-select-option>
+      </ion-select>
+      <ion-text color="danger" *ngIf="tieneError('categoria')">
+        {{ getErrorMessage('categoria') }}
+      </ion-text>
+    </ion-item>
+
+    <!-- Campo Precio -->
+    <ion-item class="form-item">
+      <ion-label position="stacked">Precio *</ion-label>
+      <ion-input
+        type="number"
+        formControlName="precio"
+        placeholder="0"
+        min="0"
+        step="0.01"
+        [class.invalid]="tieneError('precio')">
+        <ion-icon name="cash-outline" slot="start" color="medium"></ion-icon>
+      </ion-input>
+      <ion-text color="danger" *ngIf="tieneError('precio')">
+        {{ getErrorMessage('precio') }}
+      </ion-text>
+    </ion-item>
+
+    <!-- Información adicional -->
+    <ion-card class="info-card" *ngIf="!esEdicion">
+      <ion-card-content>
+        <ion-icon name="information-circle" color="primary"></ion-icon>
+        <div class="info-content">
+          <h4>Información</h4>
+          <p>Todos los campos marcados con (*) son obligatorios.</p>
+          <p>El precio debe ingresarse en pesos colombianos (COP).</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+  </form>
+</ion-content>

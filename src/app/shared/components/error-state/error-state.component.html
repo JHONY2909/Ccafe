@@ -1,0 +1,224 @@
+<!-- Contenedor principal de error -->
+<div 
+  *ngIf="config.hasError" 
+  class="error-container"
+  [class]="getErrorTypeClass()"
+  [class]="getPositionClass()"
+  [class.compact]="compact"
+  [class.fullscreen]="fullscreen"
+  [style]="getCustomStyle()"
+  [@fadeInOut]>
+  
+  <!-- Header del error -->
+  <div class="error-header">
+    <!-- Ilustración del error -->
+    <div class="error-illustration" *ngIf="showIllustrations">
+      <div class="illustration-container">
+        <ion-icon 
+          [name]="getErrorIcon()" 
+          [color]="getIconColor()"
+          class="error-icon">
+        </ion-icon>
+        
+        <!-- Efectos adicionales para algunos tipos de error -->
+        <div class="error-effects" *ngIf="isNetworkError">
+          <div class="signal-bars">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+          </div>
+        </div>
+        
+        <div class="error-effects" *ngIf="isServerError">
+          <div class="server-rack">
+            <div class="server-light"></div>
+            <div class="server-light error"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Información del error -->
+    <div class="error-info">
+      <ion-label class="error-title">
+        {{ getErrorTitle() }}
+      </ion-label>
+      
+      <ion-label class="error-message">
+        {{ getErrorMessage() }}
+      </ion-label>
+    </div>
+  </div>
+
+  <!-- Contenido detallado del error -->
+  <div class="error-details" *ngIf="showDetails">
+    <!-- Código de error -->
+    <div class="error-code" *ngIf="shouldShowCode()">
+      <ion-label class="code-label">Código de Error:</ion-label>
+      <ion-chip color="medium" class="code-chip">
+        <ion-label>{{ formatErrorCode() }}</ion-label>
+      </ion-chip>
+    </div>
+
+    <!-- Descripción expandible -->
+    <div class="error-description" *ngIf="config.details">
+      <ion-button 
+        fill="clear" 
+        size="small"
+        color="medium"
+        (click)="toggleDetails()"
+        class="details-toggle">
+        <ion-icon 
+          [name]="showExpandedDetails ? 'chevron-up' : 'chevron-down'" 
+          slot="start">
+        </ion-icon>
+        {{ showExpandedDetails ? 'Ocultar' : 'Ver' }} detalles
+      </ion-button>
+
+      <div class="expanded-details" *ngIf="showExpandedDetails">
+        <ion-label class="details-content">
+          {{ config.details }}
+        </ion-label>
+      </div>
+    </div>
+
+    <!-- Datos técnicos del error -->
+    <div class="error-data" *ngIf="shouldShowData()">
+      <ion-label class="data-label">Información técnica:</ion-label>
+      <pre class="error-data-content">{{ getErrorDataAsJSON() }}</pre>
+    </div>
+  </div>
+
+  <!-- Sugerencias de solución -->
+  <div class="error-suggestions" *ngIf="getSuggestions().length > 0">
+    <ion-label class="suggestions-title">
+      <ion-icon name="bulb-outline" slot="start"></ion-icon>
+      Sugerencias para resolver el problema:
+    </ion-label>
+    <ul class="suggestions-list">
+      <li *ngFor="let suggestion of getSuggestions()" class="suggestion-item">
+        {{ suggestion }}
+      </li>
+    </ul>
+  </div>
+
+  <!-- Acciones disponibles -->
+  <div class="error-actions" *ngIf="actions.length > 0">
+    <div class="actions-grid">
+      <ion-button 
+        *ngFor="let action of actions; trackBy: trackByAction"
+        [color]="action.color || 'medium'"
+        [disabled]="action.enabled === false"
+        (click)="action.handler()"
+        class="error-action-button"
+        [class.primary-action]="action.color === 'primary'">
+        
+        <ion-icon 
+          *ngIf="action.icon" 
+          [name]="action.icon" 
+          slot="start">
+        </ion-icon>
+        {{ action.label }}
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Información de contacto -->
+  <div class="contact-info" *ngIf="showSupport">
+    <ion-label class="contact-text">
+      ¿Sigues teniendo problemas?
+      <a (click)="reportErrorToSupport()" class="contact-link">
+        Reporta este error
+      </a>
+    </ion-label>
+  </div>
+
+  <!-- Elementos específicos por tipo de error -->
+  
+  <!-- Error de red específico -->
+  <div class="error-specific" *ngIf="isNetworkError">
+    <div class="network-status">
+      <ion-icon name="wifi-outline" class="status-icon"></ion-icon>
+      <ion-label class="status-text">
+        Verifica tu conexión a internet e intenta de nuevo
+      </ion-label>
+    </div>
+  </div>
+
+  <!-- Error de permisos específico -->
+  <div class="error-specific" *ngIf="isPermissionError">
+    <div class="permission-info">
+      <ion-icon name="shield-checkmark-outline" class="status-icon"></ion-icon>
+      <ion-label class="status-text">
+        Si crees que esto es un error, contacta al administrador
+      </ion-label>
+    </div>
+  </div>
+
+  <!-- Error de validación específico -->
+  <div class="error-specific" *ngIf="isValidationError">
+    <div class="validation-tips">
+      <ion-icon name="document-text-outline" class="status-icon"></ion-icon>
+      <ion-label class="status-text">
+        Revisa que todos los campos estén completos y sean válidos
+      </ion-label>
+    </div>
+  </div>
+
+  <!-- Error 404 específico -->
+  <div class="error-specific" *ngIf="isNotFoundError">
+    <div class="not-found-info">
+      <ion-icon name="map-outline" class="status-icon"></ion-icon>
+      <ion-label class="status-text">
+        La página que buscas puede haber sido movida o eliminada
+      </ion-label>
+    </div>
+  </div>
+
+  <!-- Error de timeout específico -->
+  <div class="error-specific" *ngIf="isTimeoutError">
+    <div class="timeout-info">
+      <ion-icon name="timer-outline" class="status-icon"></ion-icon>
+      <ion-label class="status-text">
+        La operación tardó más tiempo del esperado
+      </ion-label>
+    </div>
+  </div>
+</div>
+
+<!-- Estado vacío (cuando no hay error pero no hay contenido) -->
+<div 
+  *ngIf="!config.hasError && config.type === 'empty'" 
+  class="empty-state"
+  [class]="getPositionClass()"
+  [@fadeInOut]>
+  
+  <div class="empty-container">
+    <div class="empty-illustration">
+      <ion-icon name="folder-open-outline" color="medium" class="empty-icon"></ion-icon>
+    </div>
+    
+    <div class="empty-info">
+      <ion-label class="empty-title">
+        {{ config.title || 'No hay contenido' }}
+      </ion-label>
+      <ion-label class="empty-message">
+        {{ config.message || 'No se encontró contenido para mostrar' }}
+      </ion-label>
+    </div>
+    
+    <div class="empty-actions" *ngIf="actions.length > 0">
+      <ion-button 
+        *ngFor="let action of actions; trackBy: trackByAction"
+        [color]="action.color || 'primary'"
+        (click)="action.handler()">
+        <ion-icon 
+          *ngIf="action.icon" 
+          [name]="action.icon" 
+          slot="start">
+        </ion-icon>
+        {{ action.label }}
+      </ion-button>
+    </div>
+  </div>
+</div>

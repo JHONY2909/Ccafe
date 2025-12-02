@@ -1,0 +1,137 @@
+<!-- Overlay de loading -->
+<div 
+  *ngIf="config.loading && overlay" 
+  class="loading-overlay"
+  [class.backdrop]="backdrop"
+  [class.fullscreen]="fullscreen"
+  [class]="getPositionClass()"
+  [style]="getCustomStyle()"
+  [@fadeInOut]>
+  
+  <!-- Contenedor principal del loading -->
+  <div class="loading-container" [class]="getTypeClass()">
+    
+    <!-- Spinner tipo dots -->
+    <div *ngIf="type === 'spinner'" class="spinner-container">
+      <ion-spinner 
+        [name]="getSpinnerName()" 
+        [color]="color"
+        [size]="size"
+        class="main-spinner">
+      </ion-spinner>
+    </div>
+
+    <!-- Spinner tipo dots animado -->
+    <div *ngIf="type === 'dots'" class="dots-container">
+      <div class="dots">
+        <div class="dot" *ngFor="let i of [1,2,3]"></div>
+      </div>
+    </div>
+
+    <!-- Spinner tipo pulse -->
+    <div *ngIf="type === 'pulse'" class="pulse-container">
+      <div class="pulse"></div>
+      <div class="pulse"></div>
+      <div class="pulse"></div>
+    </div>
+
+    <!-- Spinner tipo progress -->
+    <div *ngIf="type === 'progress'" class="progress-container">
+      <ion-spinner 
+        name="lines"
+        [color]="color"
+        [size]="size"
+        class="progress-spinner">
+      </ion-spinner>
+      
+      <!-- Progress bar -->
+      <div class="progress-bar" *ngIf="shouldShowProgressBar()">
+        <div class="progress-track">
+          <div 
+            class="progress-fill"
+            [style.width.%]="config.progress || 0">
+          </div>
+        </div>
+        <ion-label class="progress-text" *ngIf="config.progress !== undefined">
+          {{ getProgressText() }}
+        </ion-label>
+      </div>
+    </div>
+
+    <!-- Contenido personalizado -->
+    <div *ngIf="shouldShowCustomContent()" class="custom-content">
+      <div [innerHTML]="customContent"></div>
+    </div>
+
+    <!-- Información de texto -->
+    <div class="loading-info" *ngIf="config.message">
+      <ion-label class="loading-message">
+        {{ config.message }}
+      </ion-label>
+      
+      <ion-label class="loading-subtitle" *ngIf="config.subtitle">
+        {{ config.subtitle }}
+      </ion-label>
+    </div>
+
+    <!-- Tiempo transcurrido -->
+    <div class="elapsed-time" *ngIf="showElapsedTime && elapsedTime > 0">
+      <ion-label class="time-label">
+        <ion-icon name="time-outline" slot="start"></ion-icon>
+        Transcurrido: {{ formatElapsedTime() }}
+      </ion-label>
+    </div>
+
+    <!-- Botón de cancelar (opcional) -->
+    <div class="loading-actions" *ngIf="!fullscreen">
+      <ion-button 
+        fill="outline" 
+        size="small"
+        color="medium"
+        (click)="cancelLoading()"
+        class="cancel-button">
+        <ion-icon name="close-outline" slot="start"></ion-icon>
+        Cancelar
+      </ion-button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading inline (sin overlay) -->
+<div 
+  *ngIf="config.loading && !overlay" 
+  class="inline-loading"
+  [class]="getPositionClass()"
+  [@slideInOut]>
+  
+  <div class="inline-container" [class]="getTypeClass()">
+    <!-- Mini spinner para inline -->
+    <ion-spinner 
+      [name]="getSpinnerName()" 
+      [color]="color"
+      size="small"
+      class="inline-spinner">
+    </ion-spinner>
+    
+    <ion-label class="inline-message" *ngIf="config.message">
+      {{ config.message }}
+    </ion-label>
+  </div>
+</div>
+
+<!-- Loading skeleton (cuando se usa como placeholder) -->
+<div 
+  *ngIf="config.loading && type === 'skeleton'" 
+  class="skeleton-loading"
+  [@fadeInOut]>
+  
+  <div class="skeleton-content">
+    <div class="skeleton-line" *ngFor="let i of [1,2,3,4,5]">
+      <div class="skeleton-avatar" *ngIf="i <= 3"></div>
+      <div class="skeleton-text">
+        <div class="skeleton-title"></div>
+        <div class="skeleton-subtitle"></div>
+      </div>
+    </div>
+  </div>
+</div>

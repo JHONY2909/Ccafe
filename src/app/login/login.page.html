@@ -17,7 +17,7 @@
       </ion-card-header>
 
       <ion-card-content>
-        <form>
+        <form (ngSubmit)="login()">
           <ion-item>
             <ion-label position="floating">Usuario</ion-label>
             <ion-input [(ngModel)]="username" name="username" type="text"></ion-input>
@@ -28,14 +28,26 @@
             <ion-input [(ngModel)]="password" name="password" type="password"></ion-input>
           </ion-item>
 
-          <ion-button expand="block" class="ion-margin-top" (click)="login()">
-            Entrar
+          <ion-button 
+            type="submit" 
+            expand="block" 
+            class="ion-margin-top"
+            [disabled]="isLoading">
+            <ion-icon name="log-in-outline" slot="start"></ion-icon>
+            {{ isLoading ? 'Ingresando...' : 'Entrar' }}
           </ion-button>
 
           <div class="ion-text-center ion-margin-top">
             <small>Usuario: <b>admin</b> | Contraseña: <b>1234</b></small>
           </div>
         </form>
+        
+        <!-- Botón de autocompletado -->
+        <div class="ion-text-center ion-margin-top" style="font-size:12px; color:#666;">
+          <ion-button size="small" fill="outline" (click)="fillDefaultCredentials()" [disabled]="isLoading">
+            Autocompletar credenciales
+          </ion-button>
+        </div>
       </ion-card-content>
     </ion-card>
   </div>

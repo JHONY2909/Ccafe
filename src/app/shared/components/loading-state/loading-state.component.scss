@@ -1,0 +1,484 @@
+// Componente de Estado de Carga
+// Estilos modernos y animaciones para diferentes tipos de loading
+
+// Variables de diseño
+$loading-primary: var(--ion-color-primary);
+$loading-medium: var(--ion-color-medium);
+$loading-light: var(--ion-color-light);
+$loading-dark: var(--ion-color-dark);
+
+// Overlay de loading
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation-duration: 0.3s;
+
+  &.backdrop {
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
+  }
+
+  &.fullscreen {
+    position: fixed;
+  }
+
+  // Posicionamiento
+  &.loading-center {
+    align-items: center;
+    justify-content: center;
+  }
+
+  &.loading-top {
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 20px;
+  }
+
+  &.loading-bottom {
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 20px;
+  }
+}
+
+// Contenedor principal del loading
+.loading-container {
+  background: var(--ion-color-light);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  max-width: 300px;
+  min-width: 200px;
+  border: 1px solid var(--ion-color-light-shade);
+  animation: loadingEntrance 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+// Spinner tipo dots
+.spinner-container {
+  margin-bottom: 16px;
+  
+  .main-spinner {
+    animation: spin 1s linear infinite;
+  }
+}
+
+// Contenedor para dots animados
+.dots-container {
+  margin-bottom: 20px;
+  
+  .dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: $loading-primary;
+      animation: dotBounce 1.4s infinite ease-in-out;
+      
+      &:nth-child(1) { animation-delay: -0.32s; }
+      &:nth-child(2) { animation-delay: -0.16s; }
+      &:nth-child(3) { animation-delay: 0s; }
+    }
+  }
+}
+
+// Contenedor para pulse
+.pulse-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  
+  .pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: $loading-primary;
+    animation: pulseWave 1.5s infinite ease-in-out;
+    
+    &:nth-child(2) { animation-delay: 0.2s; }
+    &:nth-child(3) { animation-delay: 0.4s; }
+  }
+}
+
+// Contenedor para progress
+.progress-container {
+  margin-bottom: 20px;
+  
+  .progress-spinner {
+    animation: spin 2s linear infinite;
+    margin-bottom: 16px;
+  }
+  
+  .progress-bar {
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--ion-color-light-shade);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 8px;
+      
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, $loading-primary, lighten($loading-primary, 20%));
+        border-radius: 2px;
+        transition: width 0.3s ease;
+        position: relative;
+        
+        &::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+          animation: progressShine 2s infinite;
+        }
+      }
+    }
+    
+    .progress-text {
+      font-size: 12px;
+      color: var(--ion-color-medium);
+      font-weight: 500;
+    }
+  }
+}
+
+// Información de texto
+.loading-info {
+  margin-bottom: 16px;
+  
+  .loading-message {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ion-color-dark);
+    margin-bottom: 4px;
+  }
+  
+  .loading-subtitle {
+    display: block;
+    font-size: 14px;
+    color: var(--ion-color-medium);
+  }
+}
+
+// Tiempo transcurrido
+.elapsed-time {
+  margin-bottom: 12px;
+  
+  .time-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ion-color-medium);
+    font-weight: 500;
+    
+    ion-icon {
+      font-size: 14px;
+    }
+  }
+}
+
+// Acciones
+.loading-actions {
+  .cancel-button {
+    --border-radius: 8px;
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --padding-top: 8px;
+    --padding-bottom: 8px;
+  }
+}
+
+// Contenido personalizado
+.custom-content {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: rgba(var(--ion-color-primary-rgb), 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.1);
+}
+
+// Loading inline
+.inline-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  
+  .inline-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    
+    .inline-spinner {
+      animation: spin 1s linear infinite;
+    }
+    
+    .inline-message {
+      font-size: 14px;
+      color: var(--ion-color-medium);
+      font-weight: 500;
+    }
+  }
+  
+  &.loading-top {
+    justify-content: center;
+  }
+  
+  &.loading-bottom {
+    justify-content: center;
+  }
+  
+  &.loading-center {
+    justify-content: center;
+  }
+}
+
+// Loading skeleton
+.skeleton-loading {
+  .skeleton-content {
+    .skeleton-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--ion-color-light-shade);
+      
+      &:last-child {
+        border-bottom: none;
+      }
+      
+      .skeleton-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(90deg, var(--ion-color-light), var(--ion-color-light-shade), var(--ion-color-light));
+        background-size: 200% 100%;
+        animation: skeletonShimmer 1.5s infinite;
+      }
+      
+      .skeleton-text {
+        flex: 1;
+        
+        .skeleton-title {
+          height: 16px;
+          background: linear-gradient(90deg, var(--ion-color-light), var(--ion-color-light-shade), var(--ion-color-light));
+          background-size: 200% 100%;
+          border-radius: 4px;
+          margin-bottom: 6px;
+          animation: skeletonShimmer 1.5s infinite;
+          
+          &::before {
+            content: '';
+            display: block;
+            height: 16px;
+            width: 70%;
+          }
+        }
+        
+        .skeleton-subtitle {
+          height: 12px;
+          background: linear-gradient(90deg, var(--ion-color-light), var(--ion-color-light-shade), var(--ion-color-light));
+          background-size: 200% 100%;
+          border-radius: 4px;
+          animation: skeletonShimmer 1.5s infinite;
+          
+          &::before {
+            content: '';
+            display: block;
+            height: 12px;
+            width: 50%;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Animaciones
+@keyframes loadingEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes dotBounce {
+  0%, 80%, 100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseWave {
+  0%, 80%, 100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+@keyframes progressShine {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+// Animaciones para entrada/salida
+@keyframes fadeInOut {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInOut {
+  from { 
+    opacity: 0; 
+    transform: translateY(-10px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .loading-overlay {
+    padding: 16px;
+    
+    &.loading-top {
+      padding-top: 16px;
+    }
+    
+    &.loading-bottom {
+      padding-bottom: 16px;
+    }
+  }
+  
+  .loading-container {
+    max-width: 280px;
+    padding: 20px;
+  }
+  
+  .loading-info .loading-message {
+    font-size: 15px;
+  }
+  
+  .loading-info .loading-subtitle {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .loading-overlay {
+    padding: 12px;
+  }
+  
+  .loading-container {
+    max-width: 260px;
+    padding: 16px;
+  }
+  
+  .progress-container .progress-bar .progress-track {
+    height: 3px;
+  }
+  
+  .skeleton-loading .skeleton-content .skeleton-line {
+    .skeleton-avatar {
+      width: 32px;
+      height: 32px;
+    }
+    
+    .skeleton-text {
+      .skeleton-title,
+      .skeleton-subtitle {
+        height: 14px;
+      }
+    }
+  }
+}
+
+// Tema oscuro
+@media (prefers-color-scheme: dark) {
+  .loading-container {
+    background: var(--ion-color-dark);
+    border-color: var(--ion-color-dark);
+  }
+  
+  .dots-container .dot {
+    background: var(--ion-color-primary);
+  }
+  
+  .pulse-container .pulse {
+    background: var(--ion-color-primary);
+  }
+  
+  .custom-content {
+    background: rgba(var(--ion-color-primary-rgb), 0.1);
+    border-color: rgba(var(--ion-color-primary-rgb), 0.2);
+  }
+  
+  .skeleton-loading .skeleton-content .skeleton-line {
+    .skeleton-avatar,
+    .skeleton-title,
+    .skeleton-subtitle {
+      background: linear-gradient(90deg, var(--ion-color-dark), var(--ion-color-dark-tint), var(--ion-color-dark));
+    }
+  }
+}
+
+// Estados de hover
+@media (hover: hover) {
+  .loading-container {
+    transition: transform 0.2s ease;
+  }
+  
+  .loading-overlay.backdrop:hover .loading-container {
+    transform: translateY(-2px);
+  }
+}

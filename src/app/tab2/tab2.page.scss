@@ -1,7 +1,77 @@
-.production-container {
+.registro-container {
   padding: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
 }
 
-ion-card {
-  margin: 16px 0;
+.form-item {
+  --padding-start: 0;
+  --padding-end: 0;
+  margin-bottom: 16px;
+
+  &.invalid {
+    ion-input, ion-select {
+      border: 1px solid var(--ion-color-danger);
+      border-radius: 4px;
+    }
+  }
+}
+
+.cantidad-container {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.info-box, .ganancia-box {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  
+  p {
+    margin: 0;
+    font-size: 0.9em;
+  }
+}
+
+.info-box {
+  background: rgba(var(--ion-color-primary-rgb), 0.1);
+  border-left: 3px solid var(--ion-color-primary);
+}
+
+.ganancia-box {
+  background: rgba(var(--ion-color-success-rgb), 0.1);
+  border-left: 3px solid var(--ion-color-success);
+  
+  &.negative {
+    background: rgba(var(--ion-color-danger-rgb), 0.1);
+    border-left-color: var(--ion-color-danger);
+  }
+  
+  h3 {
+    margin: 0;
+    font-size: 1.1em;
+  }
+}
+
+.button-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+
+  ion-button {
+    height: 48px;
+    font-weight: 600;
+  }
 }

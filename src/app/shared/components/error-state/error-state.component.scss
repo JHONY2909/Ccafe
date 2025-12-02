@@ -1,0 +1,646 @@
+// Componente de Estado de Error
+// Estilos modernos y específicos para diferentes tipos de errores
+
+// Variables de diseño
+$error-primary: var(--ion-color-danger);
+$error-warning: var(--ion-color-warning);
+$error-medium: var(--ion-color-medium);
+$error-light: var(--ion-color-light);
+$error-dark: var(--ion-color-dark);
+
+// Contenedor principal del error
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 24px;
+  max-width: 500px;
+  margin: 0 auto;
+  animation: errorEntrance 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  &.fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    justify-content: center;
+    padding: 40px;
+    z-index: 9999;
+  }
+
+  &.compact {
+    padding: 20px 16px;
+    max-width: 400px;
+
+    .error-header {
+      margin-bottom: 16px;
+
+      .error-info {
+        .error-title {
+          font-size: 18px;
+        }
+
+        .error-message {
+          font-size: 14px;
+        }
+      }
+    }
+
+    .error-actions .actions-grid {
+      gap: 8px;
+
+      .error-action-button {
+        --padding-start: 16px;
+        --padding-end: 16px;
+        --padding-top: 10px;
+        --padding-bottom: 10px;
+      }
+    }
+  }
+
+  // Posicionamiento
+  &.error-center {
+    min-height: 200px;
+    justify-content: center;
+  }
+
+  &.error-top {
+    padding-top: 60px;
+  }
+
+  &.error-bottom {
+    padding-bottom: 60px;
+  }
+}
+
+// Header del error
+.error-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24px;
+  max-width: 100%;
+
+  // Ilustración del error
+  .error-illustration {
+    margin-bottom: 20px;
+
+    .illustration-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .error-icon {
+        font-size: 64px;
+        animation: iconPulse 2s infinite ease-in-out;
+      }
+
+      // Efectos específicos para errores de red
+      .error-effects {
+        &.signal-bars {
+          position: absolute;
+          right: -20px;
+          top: 50%;
+          transform: translateY(-50%);
+          display: flex;
+          align-items: flex-end;
+          gap: 2px;
+
+          .bar {
+            width: 3px;
+            background: var(--ion-color-warning);
+            border-radius: 1px;
+            animation: signalWave 1.5s infinite ease-in-out;
+
+            &:nth-child(1) { height: 8px; animation-delay: 0s; }
+            &:nth-child(2) { height: 12px; animation-delay: 0.2s; }
+            &:nth-child(3) { height: 16px; animation-delay: 0.4s; }
+          }
+        }
+
+        &.server-rack {
+          position: absolute;
+          bottom: -15px;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          gap: 4px;
+
+          .server-light {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--ion-color-success);
+            animation: serverBlink 2s infinite ease-in-out;
+
+            &.error {
+              background: var(--ion-color-danger);
+              animation-delay: 1s;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Información del error
+  .error-info {
+    .error-title {
+      display: block;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ion-color-dark);
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .error-message {
+      display: block;
+      font-size: 16px;
+      color: var(--ion-color-medium);
+      line-height: 1.4;
+      max-width: 400px;
+    }
+  }
+}
+
+// Detalles del error
+.error-details {
+  width: 100%;
+  margin-bottom: 24px;
+  text-align: left;
+
+  // Código de error
+  .error-code {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: rgba(var(--ion-color-medium-rgb), 0.1);
+    border-radius: 8px;
+
+    .code-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ion-color-dark);
+      white-space: nowrap;
+    }
+
+    .code-chip {
+      --background: var(--ion-color-light);
+      --color: var(--ion-color-dark);
+      font-family: 'Courier New', monospace;
+      font-weight: 600;
+    }
+  }
+
+  // Descripción expandible
+  .error-description {
+    margin-bottom: 16px;
+
+    .details-toggle {
+      --color: var(--ion-color-medium);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .expanded-details {
+      padding: 12px;
+      background: rgba(var(--ion-color-light-rgb), 0.5);
+      border-radius: 6px;
+      border-left: 3px solid var(--ion-color-primary);
+
+      .details-content {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--ion-color-medium);
+      }
+    }
+  }
+
+  // Datos técnicos
+  .error-data {
+    .data-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ion-color-dark);
+      margin-bottom: 8px;
+    }
+
+    .error-data-content {
+      background: var(--ion-color-dark);
+      color: var(--ion-color-light);
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: 'Courier New', monospace;
+      line-height: 1.4;
+      overflow-x: auto;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+  }
+}
+
+// Sugerencias de solución
+.error-suggestions {
+  width: 100%;
+  margin-bottom: 24px;
+  text-align: left;
+
+  .suggestions-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ion-color-dark);
+    margin-bottom: 12px;
+
+    ion-icon {
+      font-size: 16px;
+      color: var(--ion-color-warning);
+    }
+  }
+
+  .suggestions-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    .suggestion-item {
+      position: relative;
+      padding: 8px 0 8px 24px;
+      font-size: 14px;
+      color: var(--ion-color-medium);
+      line-height: 1.4;
+
+      &::before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        top: 8px;
+        width: 16px;
+        height: 16px;
+        background: var(--ion-color-success);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: bold;
+      }
+    }
+  }
+}
+
+// Acciones del error
+.error-actions {
+  width: 100%;
+  margin-bottom: 20px;
+
+  .actions-grid {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    .error-action-button {
+      --border-radius: 8px;
+      --padding-start: 20px;
+      --padding-end: 20px;
+      --padding-top: 12px;
+      --padding-bottom: 12px;
+      font-weight: 600;
+      min-width: 120px;
+      transition: all 0.2s ease;
+
+      &:hover:not([disabled]) {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      &.primary-action {
+        --background: var(--ion-color-primary);
+        --color: var(--ion-color-light);
+      }
+    }
+  }
+}
+
+// Información de contacto
+.contact-info {
+  .contact-text {
+    font-size: 14px;
+    color: var(--ion-color-medium);
+
+    .contact-link {
+      color: var(--ion-color-primary);
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: var(--ion-color-primary-shade);
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+// Elementos específicos por tipo de error
+.error-specific {
+  width: 100%;
+  margin-top: 16px;
+  padding: 16px;
+  background: rgba(var(--ion-color-primary-rgb), 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.1);
+
+  .network-status,
+  .permission-info,
+  .validation-tips,
+  .not-found-info,
+  .timeout-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .status-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .status-text {
+      font-size: 14px;
+      color: var(--ion-color-medium);
+      line-height: 1.4;
+    }
+  }
+
+  .network-status .status-icon {
+    color: var(--ion-color-warning);
+  }
+
+  .permission-info .status-icon {
+    color: var(--ion-color-primary);
+  }
+
+  .validation-tips .status-icon {
+    color: var(--ion-color-success);
+  }
+
+  .not-found-info .status-icon {
+    color: var(--ion-color-medium);
+  }
+
+  .timeout-info .status-icon {
+    color: var(--ion-color-warning);
+  }
+}
+
+// Estado vacío
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 24px;
+
+  .empty-container {
+    max-width: 400px;
+
+    .empty-illustration {
+      margin-bottom: 20px;
+
+      .empty-icon {
+        font-size: 48px;
+        opacity: 0.5;
+      }
+    }
+
+    .empty-info {
+      margin-bottom: 24px;
+
+      .empty-title {
+        display: block;
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--ion-color-dark);
+        margin-bottom: 8px;
+      }
+
+      .empty-message {
+        display: block;
+        font-size: 16px;
+        color: var(--ion-color-medium);
+        line-height: 1.4;
+      }
+    }
+
+    .empty-actions {
+      .error-action-button {
+        --border-radius: 8px;
+      }
+    }
+  }
+}
+
+// Animaciones
+@keyframes errorEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes iconPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes signalWave {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scaleY(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.2);
+  }
+}
+
+@keyframes serverBlink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+// Animaciones para entrada/salida
+@keyframes fadeInOut {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .error-container {
+    padding: 24px 16px;
+    max-width: 100%;
+
+    &.compact {
+      padding: 16px 12px;
+    }
+
+    &.fullscreen {
+      padding: 20px;
+    }
+
+    .error-header {
+      margin-bottom: 20px;
+
+      .error-illustration .illustration-container .error-icon {
+        font-size: 48px;
+      }
+
+      .error-info {
+        .error-title {
+          font-size: 20px;
+        }
+
+        .error-message {
+          font-size: 15px;
+        }
+      }
+    }
+
+    .error-actions .actions-grid {
+      flex-direction: column;
+      align-items: center;
+
+      .error-action-button {
+        width: 100%;
+        max-width: 250px;
+      }
+    }
+  }
+
+  .error-specific {
+    padding: 12px;
+    margin-top: 12px;
+
+    .network-status,
+    .permission-info,
+    .validation-tips,
+    .not-found-info,
+    .timeout-info {
+      flex-direction: column;
+      text-align: center;
+      gap: 8px;
+
+      .status-icon {
+        font-size: 18px;
+      }
+
+      .status-text {
+        font-size: 13px;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .error-container {
+    padding: 20px 12px;
+
+    .error-header {
+      .error-illustration .illustration-container .error-icon {
+        font-size: 40px;
+      }
+
+      .error-info {
+        .error-title {
+          font-size: 18px;
+        }
+
+        .error-message {
+          font-size: 14px;
+        }
+      }
+    }
+
+    .error-details {
+      .error-code {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+
+        .code-label {
+          white-space: normal;
+        }
+      }
+
+      .error-data .error-data-content {
+        font-size: 11px;
+        padding: 8px;
+      }
+    }
+  }
+}
+
+// Tema oscuro
+@media (prefers-color-scheme: dark) {
+  .error-container .error-header .error-info {
+    .error-title {
+      color: var(--ion-color-light);
+    }
+
+    .error-message {
+      color: var(--ion-color-medium);
+    }
+  }
+
+  .error-suggestions .suggestions-title {
+    color: var(--ion-color-light);
+  }
+
+  .error-details {
+    .error-code {
+      background: rgba(var(--ion-color-light-rgb), 0.1);
+    }
+
+    .expanded-details {
+      background: rgba(var(--ion-color-light-rgb), 0.05);
+    }
+  }
+
+  .empty-state .empty-container .empty-info {
+    .empty-title {
+      color: var(--ion-color-light);
+    }
+
+    .empty-message {
+      color: var(--ion-color-medium);
+    }
+  }
+}

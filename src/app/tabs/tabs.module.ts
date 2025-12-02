@@ -16,4 +16,15 @@ import { TabsPage } from './tabs.page';
   ],
   declarations: [TabsPage]
 })
-export class TabsPageModule {}
+export class TabsPageModule {
+  constructor() {
+    console.log('[TABS] ✅ TabsPageModule cargado exitosamente');
+    console.log('[TABS] 🏗️ Estructura del módulo:', {
+      ionicModule: !!IonicModule,
+      commonModule: !!CommonModule,
+      formsModule: !!FormsModule,
+      routingModule: !!TabsPageRoutingModule,
+      tabsPageDeclared: !!TabsPage
+    });
+  }
+}

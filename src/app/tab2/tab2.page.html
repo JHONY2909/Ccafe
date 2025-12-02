@@ -1,26 +1,209 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Producción</ion-title>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="irAlResumen()">
+        <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+        Ver Resumen
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Registro de Producción</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Producción</ion-title>
+      <ion-title size="large">Registro de Producción</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <div class="production-container">
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Registro de Producción</ion-card-title>
-        <ion-card-subtitle>Gestiona la producción diaria</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        Aquí podrás registrar y monitorear la producción diaria de café.
-        Controla cosechas, cantidades y procesos.
-      </ion-card-content>
-    </ion-card>
+  <div class="registro-container">
+    <form [formGroup]="registroForm" (ngSubmit)="guardarRegistro()">
+      
+      <!-- Información Básica -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="calendar-outline"></ion-icon>
+            Información Básica
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item class="form-item">
+            <ion-label position="floating">Fecha de Producción *</ion-label>
+            <ion-input 
+              type="date" 
+              formControlName="fecha"
+              [class.invalid]="validarCampo('fecha')">
+            </ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="validarCampo('fecha')">
+            {{ getErrorMessage('fecha') }}
+          </ion-text>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Cultivo y Producto -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="leaf-outline"></ion-icon>
+            Cultivo y Producto
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item class="form-item">
+            <ion-label position="floating">Tipo de Cultivo *</ion-label>
+            <ion-select 
+              formControlName="tipoCultivo"
+              (ionChange)="onTipoCultivoChange()"
+              [class.invalid]="validarCampo('tipoCultivo')">
+              <ion-select-option value="">Selecciona un cultivo</ion-select-option>
+              <ion-select-option *ngFor="let tipo of tiposCultivo" [value]="tipo">
+                {{ tipo }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-text color="danger" *ngIf="validarCampo('tipoCultivo')">
+            {{ getErrorMessage('tipoCultivo') }}
+          </ion-text>
+
+          <ion-item class="form-item" *ngIf="productos.length > 0">
+            <ion-label position="floating">Producto Específico *</ion-label>
+            <ion-select 
+              formControlName="producto"
+              [class.invalid]="validarCampo('producto')">
+              <ion-select-option value="">Selecciona un producto</ion-select-option>
+              <ion-select-option *ngFor="let producto of productos" [value]="producto">
+                {{ producto }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-text color="danger" *ngIf="validarCampo('producto')">
+            {{ getErrorMessage('producto') }}
+          </ion-text>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Cantidad y Medida -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="barbell-outline"></ion-icon>
+            Cantidad y Medida
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="cantidad-container">
+            <ion-item class="form-item cantidad-item">
+              <ion-label position="floating">Cantidad *</ion-label>
+              <ion-input 
+                type="number" 
+                formControlName="cantidad"
+                step="0.01"
+                [class.invalid]="validarCampo('cantidad')">
+              </ion-input>
+            </ion-item>
+
+            <ion-item class="form-item unidad-item">
+              <ion-label position="floating">Unidad *</ion-label>
+              <ion-select 
+                formControlName="unidad"
+                [class.invalid]="validarCampo('unidad')">
+                <ion-select-option *ngFor="let unidad of unidadesMedida" [value]="unidad">
+                  {{ unidad }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+          </div>
+
+          <ion-text color="danger" *ngIf="validarCampo('cantidad')">
+            {{ getErrorMessage('cantidad') }}
+          </ion-text>
+          <ion-text color="danger" *ngIf="validarCampo('unidad')">
+            {{ getErrorMessage('unidad') }}
+          </ion-text>
+
+          <!-- Precio por Unidad -->
+          <div class="info-box" *ngIf="calcularPrecioUnitario() > 0">
+            <ion-text color="medium">
+              <p><strong>Precio por {{ registroForm.get('unidad')?.value }}:</strong> 
+                {{ formatearMoneda(calcularPrecioUnitario()) }}</p>
+            </ion-text>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Costos e Ingresos -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="cash-outline"></ion-icon>
+            Costos e Ingresos
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item class="form-item">
+            <ion-label position="floating">Costo Total de Producción *</ion-label>
+            <ion-input 
+              type="number" 
+              formControlName="costoTotal"
+              step="0.01"
+              [class.invalid]="validarCampo('costoTotal')">
+              <ion-text slot="start">$</ion-text>
+            </ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="validarCampo('costoTotal')">
+            {{ getErrorMessage('costoTotal') }}
+          </ion-text>
+
+          <ion-item class="form-item">
+            <ion-label position="floating">Ingresos por Venta *</ion-label>
+            <ion-input 
+              type="number" 
+              formControlName="ingresos"
+              step="0.01"
+              [class.invalid]="validarCampo('ingresos')">
+              <ion-text slot="start">$</ion-text>
+            </ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="validarCampo('ingresos')">
+            {{ getErrorMessage('ingresos') }}
+          </ion-text>
+
+          <!-- Ganancia Calculada -->
+          <div class="ganancia-box" *ngIf="calcularGanancia() !== 0">
+            <ion-text [color]="calcularGanancia() > 0 ? 'success' : 'danger'">
+              <h3><strong>
+                {{ calcularGanancia() > 0 ? 'Ganancia' : 'Pérdida' }}: 
+                {{ formatearMoneda(Math.abs(calcularGanancia())) }}
+              </strong></h3>
+            </ion-text>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Botones de Acción -->
+      <div class="button-container">
+        <ion-button 
+          type="submit" 
+          expand="block" 
+          [disabled]="cargando || registroForm.invalid"
+          color="success">
+          <ion-icon name="save-outline" slot="start"></ion-icon>
+          {{ cargando ? 'Guardando...' : 'Guardar Registro' }}
+        </ion-button>
+
+        <ion-button 
+          type="button" 
+          expand="block" 
+          fill="outline" 
+          (click)="limpiarFormulario()"
+          [disabled]="cargando">
+          <ion-icon name="refresh-outline" slot="start"></ion-icon>
+          Limpiar Formulario
+        </ion-button>
+      </div>
+    </form>
   </div>
 </ion-content>

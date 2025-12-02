@@ -1,0 +1,501 @@
+// Componente de Paginación
+// Estilos responsivos y modernos para navegación de páginas
+
+// Variables de diseño
+$pagination-primary: var(--ion-color-primary);
+$pagination-medium: var(--ion-color-medium);
+$pagination-light: var(--ion-color-light);
+$pagination-dark: var(--ion-color-dark);
+
+// Contenedor principal
+.pagination-wrapper {
+  width: 100%;
+  padding: 16px;
+  background: var(--ion-color-light);
+  border-radius: 8px;
+  border: 1px solid var(--ion-color-light-shade);
+
+  // Posicionamiento
+  &.pagination-start {
+    text-align: left;
+  }
+
+  &.pagination-center {
+    text-align: center;
+  }
+
+  &.pagination-end {
+    text-align: right;
+  }
+}
+
+// Estilo: Solo anterior/siguiente
+.prev-next-only {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  .nav-button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .page-info-simple {
+    font-weight: 500;
+    color: var(--ion-color-dark);
+    min-width: 80px;
+    text-align: center;
+  }
+}
+
+// Estilo: Compacto
+.compact-pagination {
+  .compact-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    .item-info {
+      font-size: 14px;
+      color: var(--ion-color-medium);
+      font-weight: 500;
+    }
+
+    .page-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .nav-btn {
+        --padding-start: 8px;
+        --padding-end: 8px;
+        --padding-top: 8px;
+        --padding-bottom: 8px;
+        --border-radius: 6px;
+        min-width: 36px;
+        height: 36px;
+      }
+
+      .page-select {
+        --min-width: 60px;
+        --border-radius: 6px;
+        font-size: 13px;
+      }
+    }
+  }
+}
+
+// Estilo: Completo
+.full-pagination {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  // Header con controles
+  .pagination-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ion-color-light-shade);
+
+    .item-info-section {
+      flex: 1;
+
+      .item-info {
+        font-size: 14px;
+        color: var(--ion-color-dark);
+        font-weight: 500;
+      }
+    }
+
+    .controls-section {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+
+      // Control de tamaño de página
+      .page-size-control {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .page-size-label {
+          font-size: 13px;
+          color: var(--ion-color-medium);
+          font-weight: 500;
+        }
+
+        .page-size-select {
+          --min-width: 120px;
+          --border-radius: 6px;
+          font-size: 13px;
+        }
+      }
+
+      // Navegación rápida
+      .quick-navigation {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        .quick-nav-btn {
+          --padding-start: 8px;
+          --padding-end: 8px;
+          --padding-top: 6px;
+          --padding-bottom: 6px;
+          --border-radius: 6px;
+          min-width: 32px;
+          height: 32px;
+        }
+      }
+
+      // Input de página
+      .page-input-control {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .page-input-label {
+          font-size: 13px;
+          color: var(--ion-color-medium);
+          font-weight: 500;
+          white-space: nowrap;
+        }
+
+        .page-input-group {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+
+          .page-input {
+            --background: var(--ion-color-light);
+            --border-radius: 6px;
+            --border-color: var(--ion-color-light-shade);
+            --padding-start: 8px;
+            --padding-end: 8px;
+            --padding-top: 8px;
+            --padding-bottom: 8px;
+            --min-width: 60px;
+            width: 60px;
+            font-size: 13px;
+            
+            &.invalid {
+              --border-color: var(--ion-color-danger);
+            }
+          }
+
+          .apply-page-btn {
+            --padding-start: 12px;
+            --padding-end: 12px;
+            --padding-top: 8px;
+            --padding-bottom: 8px;
+            --border-radius: 6px;
+            --background: var(--ion-color-primary);
+            font-size: 12px;
+            font-weight: 500;
+            min-width: 40px;
+          }
+        }
+      }
+    }
+  }
+
+  // Números de página
+  .page-numbers {
+    .page-number-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+
+      .page-number-btn {
+        --padding-start: 12px;
+        --padding-end: 12px;
+        --padding-top: 8px;
+        --padding-bottom: 8px;
+        --border-radius: 6px;
+        --border-width: 1px;
+        --border-style: solid;
+        --border-color: transparent;
+        min-width: 36px;
+        height: 36px;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+
+        &:not(.current):not(.ellipsis):hover {
+          background: rgba(var(--ion-color-medium-rgb), 0.1);
+          border-color: var(--ion-color-medium);
+        }
+
+        &.current {
+          --background: var(--ion-color-primary);
+          --color: var(--ion-color-light);
+          font-weight: 600;
+          box-shadow: 0 2px 4px rgba(var(--ion-color-primary-rgb), 0.2);
+        }
+
+        &.ellipsis {
+          cursor: default;
+          pointer-events: none;
+          color: var(--ion-color-medium);
+          background: transparent;
+          border-color: transparent;
+        }
+      }
+    }
+  }
+
+  // Footer con información resumida
+  .pagination-footer {
+    text-align: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--ion-color-light-shade);
+
+    .summary-info {
+      font-size: 13px;
+      color: var(--ion-color-medium);
+      font-weight: 500;
+    }
+  }
+}
+
+// Estilo: Minimal
+.minimal-pagination {
+  .minimal-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+
+    .minimal-btn {
+      --padding-start: 12px;
+      --padding-end: 12px;
+      --padding-top: 8px;
+      --padding-bottom: 8px;
+      --border-radius: 6px;
+      --border-width: 1px;
+      --border-style: solid;
+      --border-color: var(--ion-color-light-shade);
+      min-width: 36px;
+      height: 36px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+
+      &:not(.current):hover {
+        background: rgba(var(--ion-color-medium-rgb), 0.1);
+      }
+
+      &.current {
+        --background: var(--ion-color-primary);
+        --color: var(--ion-color-light);
+        --border-color: var(--ion-color-primary);
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+// Estado sin paginación
+.no-pagination {
+  text-align: center;
+  padding: 12px 0;
+  
+  .no-pagination-text {
+    font-size: 14px;
+    color: var(--ion-color-medium);
+    font-style: italic;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .pagination-wrapper {
+    padding: 12px;
+  }
+
+  // Adaptar estilo completo para móvil
+  .full-pagination {
+    .pagination-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+
+      .controls-section {
+        justify-content: center;
+
+        .page-size-control,
+        .page-input-control {
+          .page-size-label,
+          .page-input-label {
+            display: none;
+          }
+        }
+      }
+    }
+
+    .page-numbers .page-number-buttons {
+      gap: 2px;
+
+      .page-number-btn {
+        min-width: 32px;
+        height: 32px;
+        font-size: 12px;
+        --padding-start: 8px;
+        --padding-end: 8px;
+      }
+    }
+  }
+
+  // Adaptar estilo compacto para móvil
+  .compact-pagination {
+    .compact-controls {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+      gap: 8px;
+
+      .page-controls {
+        justify-content: center;
+      }
+    }
+  }
+
+  // Adaptar estilo minimal para móvil
+  .minimal-pagination {
+    .minimal-controls {
+      gap: 2px;
+
+      .minimal-btn {
+        min-width: 32px;
+        height: 32px;
+        font-size: 12px;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .pagination-wrapper {
+    padding: 8px;
+  }
+
+  .full-pagination {
+    .pagination-header .controls-section {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+
+      .quick-navigation {
+        justify-content: center;
+      }
+
+      .page-input-control .page-input-group {
+        justify-content: center;
+      }
+    }
+
+    .page-numbers .page-number-buttons {
+      .page-number-btn {
+        min-width: 28px;
+        height: 28px;
+        font-size: 11px;
+      }
+    }
+  }
+
+  .minimal-pagination .minimal-controls .minimal-btn {
+    min-width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .prev-next-only {
+    flex-direction: column;
+    gap: 8px;
+
+    .nav-button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
+// Estados de hover y focus
+@media (hover: hover) {
+  .page-number-btn:not(.current):not(.ellipsis),
+  .nav-button:not([disabled]),
+  .quick-nav-btn:not([disabled]),
+  .minimal-btn:not([disabled]) {
+    transition: all 0.2s ease;
+    
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+  }
+}
+
+// Tema oscuro
+@media (prefers-color-scheme: dark) {
+  .pagination-wrapper {
+    background: var(--ion-color-dark);
+    border-color: var(--ion-color-dark);
+  }
+
+  .full-pagination {
+    .pagination-header {
+      border-bottom-color: var(--ion-color-dark);
+    }
+
+    .pagination-footer {
+      border-top-color: var(--ion-color-dark);
+    }
+
+    .page-number-btn {
+      &:not(.current):not(.ellipsis):hover {
+        background: rgba(var(--ion-color-light-rgb), 0.1);
+        border-color: var(--ion-color-light);
+      }
+    }
+  }
+
+  .minimal-pagination .minimal-btn {
+    &:not(.current):hover {
+      background: rgba(var(--ion-color-light-rgb), 0.1);
+    }
+  }
+}
+
+// Accesibilidad
+@media (prefers-reduced-motion: reduce) {
+  .page-number-btn,
+  .nav-button,
+  .quick-nav-btn,
+  .minimal-btn {
+    transition: none;
+  }
+}
+
+// Estados de focus para navegación por teclado
+.pagination-wrapper {
+  button:focus {
+    outline: 2px solid var(--ion-color-primary);
+    outline-offset: 2px;
+  }
+
+  input:focus {
+    border-color: var(--ion-color-primary);
+    box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.2);
+  }
+}

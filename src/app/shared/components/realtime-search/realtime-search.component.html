@@ -1,0 +1,249 @@
+<!-- Contenedor principal de búsqueda -->
+<div class="search-container" [class.compact]="compact" [class.disabled]="disabled">
+  
+  <!-- Input de búsqueda principal -->
+  <div class="search-input-container">
+    <ion-searchbar
+      #searchInput
+      [formControl]="searchForm.get('searchQuery')"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [show-cancel-button]="false"
+      class="main-searchbar"
+      [class.searching]="isSearching">
+    </ion-searchbar>
+    
+    <!-- Indicador de búsqueda -->
+    <div class="search-indicator" *ngIf="isSearching">
+      <ion-spinner name="dots" color="primary" class="search-spinner"></ion-spinner>
+    </div>
+    
+    <!-- Botón de limpiar -->
+    <ion-button 
+      *ngIf="currentQuery && !disabled"
+      fill="clear" 
+      size="small"
+      color="medium"
+      (click)="clearSearch()"
+      class="clear-button">
+      <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+    </ion-button>
+  </div>
+
+  <!-- Barra de tipos de búsqueda -->
+  <div class="search-types-bar" *ngIf="searchOptions.length > 1">
+    <div class="types-scroll">
+      <ion-button 
+        *ngFor="let option of searchOptions; trackBy: trackBySearchOption"
+        fill="clear"
+        size="small"
+        [color]="selectedSearchType === option.key ? option.color : 'medium'"
+        [class.active]="selectedSearchType === option.key"
+        [disabled]="disabled"
+        (click)="searchForm.patchValue({ searchType: option.key })"
+        class="search-type-button">
+        
+        <ion-icon 
+          *ngIf="option.icon" 
+          [name]="option.icon" 
+          slot="start">
+        </ion-icon>
+        
+        {{ option.label }}
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Panel de resultados -->
+  <div class="search-results-panel" *ngIf="showResults && (hasResults || isSearching)">
+    
+    <!-- Estado de búsqueda -->
+    <div class="search-status" *ngIf="isSearching">
+      <ion-spinner name="dots" color="primary"></ion-spinner>
+      <ion-label>Buscando...</ion-label>
+    </div>
+
+    <!-- Lista de resultados -->
+    <div class="search-results" *ngIf="hasResults && !isSearching">
+      <div class="results-header">
+        <ion-label class="results-title">
+          {{ searchResults.length }} resultado{{ searchResults.length !== 1 ? 's' : '' }}
+          <span *ngIf="currentQuery"> para "{{ currentQuery }}"</span>
+        </ion-label>
+        
+        <ion-button 
+          fill="clear" 
+          size="small"
+          color="medium"
+          (click)="clearSearch()"
+          class="close-results">
+          <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+      
+      <div class="results-list">
+        <ion-item 
+          *ngFor="let result of searchResults; trackBy: trackByResult"
+          button
+          (click)="selectResult(result)"
+          class="search-result-item">
+          
+          <ion-icon 
+            [name]="getSearchTypeIcon(selectedSearchType)" 
+            [color]="getSearchTypeColor(selectedSearchType)"
+            slot="start"
+            class="result-icon">
+          </ion-icon>
+          
+          <ion-label class="result-content">
+            <h3 class="result-title" [innerHTML]="result.matchedText"></h3>
+            <p class="result-field">
+              <small>en {{ result.matchedField }}</small>
+            </p>
+            <p class="result-relevance">
+              <ion-badge color="medium" class="relevance-badge">
+                {{ (result.relevance * 100) | number:'1.0-0' }}% coincidencia
+              </ion-badge>
+            </p>
+          </ion-label>
+          
+          <ion-button 
+            fill="clear" 
+            size="small"
+            color="primary"
+            (click)="selectResult(result); $event.stopPropagation()"
+            class="select-result-btn">
+            <ion-icon name="chevron-forward-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-item>
+      </div>
+    </div>
+
+    <!-- Estado sin resultados -->
+    <div class="no-results" *ngIf="!hasResults && !isSearching && currentQuery">
+      <ion-icon name="search-outline" color="medium" class="no-results-icon"></ion-icon>
+      <ion-label class="no-results-text">
+        No se encontraron resultados para "{{ currentQuery }}"
+      </ion-label>
+      <div class="search-suggestions">
+        <ion-label class="suggestions-title">¿Quizás te interese?</ion-label>
+        <div class="suggestion-chips">
+          <ion-chip 
+            *ngFor="let suggestion of suggestions.slice(0, 3); trackBy: trackBySuggestion"
+            outline="true"
+            color="primary"
+            (click)="selectSuggestion(suggestion)"
+            class="suggestion-chip">
+            {{ suggestion }}
+          </ion-chip>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel de sugerencias -->
+  <div class="suggestions-panel" *ngIf="shouldShowSuggestions && !showResults">
+    <div class="suggestions-header">
+      <ion-label class="suggestions-title">
+        <ion-icon name="bulb-outline" slot="start"></ion-icon>
+        Sugerencias
+      </ion-label>
+    </div>
+    
+    <div class="suggestions-list">
+      <ion-chip 
+        *ngFor="let suggestion of suggestions; trackBy: trackBySuggestion"
+        outline="true"
+        color="primary"
+        (click)="selectSuggestion(suggestion)"
+        class="suggestion-chip">
+        <ion-icon name="search-outline" slot="start"></ion-icon>
+        {{ suggestion }}
+      </ion-chip>
+    </div>
+  </div>
+
+  <!-- Panel de historial -->
+  <div class="history-panel" *ngIf="shouldShowHistory && !showResults">
+    <div class="history-header">
+      <ion-label class="history-title">
+        <ion-icon name="time-outline" slot="start"></ion-icon>
+        Búsquedas recientes
+      </ion-label>
+      
+      <ion-button 
+        fill="clear" 
+        size="small"
+        color="medium"
+        (click)="clearHistory()"
+        class="clear-history">
+        <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+    
+    <div class="history-list">
+      <ion-item 
+        *ngFor="let item of searchHistory; trackBy: trackByHistory"
+        button
+        (click)="selectHistoryItem(item)"
+        class="history-item">
+        
+        <ion-icon name="time-outline" color="medium" slot="start"></ion-icon>
+        
+        <ion-label>{{ item }}</ion-label>
+        
+        <ion-button 
+          fill="clear" 
+          size="small"
+          color="medium"
+          (click)="selectHistoryItem(item); $event.stopPropagation()"
+          class="search-history-btn">
+          <ion-icon name="search-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ion-item>
+    </div>
+  </div>
+
+  <!-- Panel de filtros avanzados -->
+  <div class="advanced-filters-panel" *ngIf="showAdvancedFilters && !showResults">
+    <div class="filters-header">
+      <ion-label class="filters-title">
+        <ion-icon name="filter-outline" slot="start"></ion-icon>
+        Filtros avanzados
+      </ion-label>
+    </div>
+    
+    <div class="filters-content">
+      <ion-item class="filter-item">
+        <ion-label position="floating">Fecha desde</ion-label>
+        <ion-input type="date"></ion-input>
+      </ion-item>
+      
+      <ion-item class="filter-item">
+        <ion-label position="floating">Fecha hasta</ion-label>
+        <ion-input type="date"></ion-input>
+      </ion-item>
+      
+      <ion-item class="filter-item">
+        <ion-label>Solo activos</ion-label>
+        <ion-checkbox slot="end"></ion-checkbox>
+      </ion-item>
+    </div>
+    
+    <div class="filters-actions">
+      <ion-button fill="outline" size="small" color="medium">
+        Limpiar
+      </ion-button>
+      <ion-button fill="solid" size="small" color="primary">
+        Aplicar
+      </ion-button>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay para cerrar resultados al hacer click fuera -->
+<div 
+  class="search-overlay" 
+  *ngIf="showResults"
+  (click)="showResults = false">
+</div>

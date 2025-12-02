@@ -1,6 +1,14 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Dashboard</ion-title>
+    <ion-title>Dashboard - Control Agricola</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="recargar()" [disabled]="cargando">
+        <ion-icon name="refresh"></ion-icon>
+      </ion-button>
+      <ion-button (click)="cerrarSesion()" color="danger">
+        <ion-icon name="log-out"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -8,19 +16,126 @@
   <ion-header collapse="condense">
     <ion-toolbar>
       <ion-title size="large">Dashboard</ion-title>
+      
     </ion-toolbar>
   </ion-header>
 
-  <div class="dashboard-container">
-    <ion-card>
+  <div class="dashboard-container" *ngIf="!cargando && !error">
+    <!-- Botón de Acción Principal -->
+    <div class="action-button-container">
+      <ion-button 
+        expand="block" 
+        color="success" 
+        size="large"
+        (click)="irARegistro()"
+        class="nuevo-registro-btn">
+        <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+        Nuevo Registro de Producción
+      </ion-button>
+    </div>
+
+    <!-- Resumen del Mes Actual -->
+    <ion-card class="resumen-card">
       <ion-card-header>
-        <ion-card-title>Control de Producción de Café</ion-card-title>
-        <ion-card-subtitle>Panel Principal</ion-card-subtitle>
+        <ion-card-title>
+          <ion-icon name="analytics-outline"></ion-icon>
+          Resumen del Mes
+        </ion-card-title>
+        <ion-card-subtitle *ngIf="resumenActual">
+          {{ formatMes(resumenActual.mes) }}
+        </ion-card-subtitle>
       </ion-card-header>
       <ion-card-content>
-        Bienvenido al sistema de control de producción de café. 
-        Desde aquí podrás monitorear y gestionar toda la producción.
+        <div class="resumen-stats" *ngIf="resumenActual">
+          <div class="stat-item">
+            <ion-icon name="bag-outline" color="primary"></ion-icon>
+            <div class="stat-content">
+              <div class="stat-label">Producción Total</div>
+              <div class="stat-value">{{ formatearNumero(resumenActual.totalProduccion) }} kg</div>
+            </div>
+          </div>
+          <div class="stat-item">
+            <ion-icon name="cash-outline" color="success"></ion-icon>
+            <div class="stat-content">
+              <div class="stat-label">Ingresos</div>
+              <div class="stat-value">{{ formatearMoneda(resumenActual.totalIngresos) }}</div>
+            </div>
+          </div>
+          <div class="stat-item">
+            <ion-icon name="trending-up-outline" color="warning"></ion-icon>
+            <div class="stat-content">
+              <div class="stat-label">Ganancia</div>
+              <div class="stat-value">{{ formatearMoneda(resumenActual.totalGanancia) }}</div>
+            </div>
+          </div>
+          <div class="stat-item">
+            <ion-icon name="document-text-outline" color="medium"></ion-icon>
+            <div class="stat-content">
+              <div class="stat-label">Registros</div>
+              <div class="stat-value">{{ resumenActual.registros }}</div>
+            </div>
+          </div>
+        </div>
       </ion-card-content>
     </ion-card>
+
+    <!-- Gráficos -->
+    <div class="graficos-container">
+      <!-- Gráfico de Producción -->
+      <ion-card class="chart-card">
+        <ion-card-content>
+          <div class="chart-container">
+            <canvas #produccionChart></canvas>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Gráfico de Ingresos -->
+      <ion-card class="chart-card">
+        <ion-card-content>
+          <div class="chart-container">
+            <canvas #ingresosChart></canvas>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Gráfico de Cultivos -->
+      <ion-card class="chart-card">
+        <ion-card-content>
+          <div class="chart-container">
+            <canvas #cultivosChart></canvas>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <ion-text color="medium">
+      <p>Cargando datos del dashboard...</p>
+    </ion-text>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-container" *ngIf="error">
+    <ion-icon name="alert-circle-outline" size="large" color="danger"></ion-icon>
+    <ion-text color="danger">
+      <p>{{ error }}</p>
+    </ion-text>
+    <ion-button (click)="recargar()" color="primary">
+      <ion-icon name="refresh"></ion-icon>
+      Reintentar
+    </ion-button>
+  </div>
+
+  <!-- Estado Vacío -->
+  <div class="empty-state" *ngIf="!cargando && !error && (!resumenActual || resumenActual.registros === 0)">
+    <ion-icon name="file-tray-outline" size="large" color="medium"></ion-icon>
+    <ion-text color="medium">
+      <p>No hay registros de producción aún.</p>
+      <p>Ve a la pestaña "Registro" para agregar tu primera entrada.</p>
+    </ion-text>
   </div>
 </ion-content>

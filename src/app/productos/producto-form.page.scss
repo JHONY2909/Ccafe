@@ -1,0 +1,106 @@
+.formulario-content {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 20px;
+}
+
+.form-item {
+  margin-bottom: 16px;
+  --border-radius: 8px;
+  --background: var(--ion-color-light);
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --min-height: 56px;
+}
+
+.form-item ion-input,
+.form-item ion-select {
+  --background: transparent;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+.form-item ion-label[position="stacked"] {
+  font-weight: 600;
+  color: var(--ion-color-dark);
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.form-item ion-input.invalid,
+.form-item ion-select.invalid {
+  --border-color: var(--ion-color-danger);
+}
+
+ion-text[color="danger"] {
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+}
+
+.info-card {
+  margin-top: 20px;
+  background: var(--ion-color-light);
+  border: 1px solid var(--ion-color-medium);
+}
+
+.info-card ion-card-content {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px;
+}
+
+.info-card ion-icon {
+  margin-right: 12px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.info-content {
+  flex: 1;
+}
+
+.info-content h4 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ion-color-dark);
+}
+
+.info-content p {
+  margin: 0 0 4px 0;
+  font-size: 14px;
+  color: var(--ion-color-medium);
+  line-height: 1.4;
+}
+
+ion-toolbar {
+  --background: var(--ion-color-light);
+}
+
+ion-header {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  .form-item {
+    --background: var(--ion-color-dark);
+  }
+  
+  .form-item ion-label[position="stacked"] {
+    color: var(--ion-color-light);
+  }
+  
+  .info-content h4 {
+    color: var(--ion-color-light);
+  }
+  
+  ion-toolbar {
+    --background: var(--ion-color-dark);
+  }
+  
+  .info-card {
+    background: var(--ion-color-dark);
+    border-color: var(--ion-color-medium);
+  }
+}

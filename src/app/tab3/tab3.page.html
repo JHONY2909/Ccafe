@@ -1,26 +1,202 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Reportes</ion-title>
+    <ion-title>Visualización y Reportes</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refrescar()" [disabled]="cargando">
+        <ion-icon name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Reportes</ion-title>
+      <ion-title size="large">Visualización y Reportes</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <div class="reports-container">
-    <ion-card>
+  <div class="reportes-container" *ngIf="!cargando">
+    <!-- Filtros -->
+    <ion-card class="filtros-card">
       <ion-card-header>
-        <ion-card-title>Reportes y Análisis</ion-card-title>
-        <ion-card-subtitle>Visualiza estadísticas</ion-card-subtitle>
+        <ion-card-title>
+          <ion-icon name="filter-outline"></ion-icon>
+          Filtros y Búsqueda
+        </ion-card-title>
       </ion-card-header>
       <ion-card-content>
-        Consulta reportes detallados de producción, análisis de rendimiento
-        y estadísticas importantes para la toma de decisiones.
+        <div class="filtros-grid">
+          <!-- Rango de Fechas -->
+          <div class="filtro-group">
+            <ion-label>Fecha Inicio</ion-label>
+            <ion-input 
+              type="date" 
+              [(ngModel)]="fechaInicio" 
+              (ionChange)="aplicarFiltros()">
+            </ion-input>
+          </div>
+
+          <div class="filtro-group">
+            <ion-label>Fecha Fin</ion-label>
+            <ion-input 
+              type="date" 
+              [(ngModel)]="fechaFin" 
+              (ionChange)="aplicarFiltros()">
+            </ion-input>
+          </div>
+
+          <!-- Tipo de Cultivo -->
+          <div class="filtro-group">
+            <ion-label>Tipo de Cultivo</ion-label>
+            <ion-select 
+              [(ngModel)]="tipoCultivoSeleccionado" 
+              (ionChange)="aplicarFiltros()"
+              placeholder="Todos los cultivos">
+              <ion-select-option value="">Todos</ion-select-option>
+              <ion-select-option *ngFor="let tipo of tiposCultivo" [value]="tipo">
+                {{ tipo }}
+              </ion-select-option>
+            </ion-select>
+          </div>
+
+          <!-- Búsqueda de Texto -->
+          <div class="filtro-group">
+            <ion-label>Buscar</ion-label>
+            <ion-input 
+              placeholder="Producto o cultivo..." 
+              [(ngModel)]="busqueda" 
+              (ionInput)="aplicarFiltros()"
+              clearInput>
+              <ion-icon name="search-outline" slot="start"></ion-icon>
+            </ion-input>
+          </div>
+        </div>
+
+        <div class="filtro-actions">
+          <ion-button fill="outline" size="small" (click)="limpiarFiltros()">
+            <ion-icon name="refresh-outline" slot="start"></ion-icon>
+            Limpiar
+          </ion-button>
+        </div>
       </ion-card-content>
     </ion-card>
+
+    <!-- Resumen de Resultados -->
+    <ion-card class="resumen-card" *ngIf="getTotalRegistros() > 0">
+      <ion-card-content>
+        <div class="resumen-grid">
+          <div class="resumen-item">
+            <ion-icon name="document-text-outline" color="primary"></ion-icon>
+            <div class="resumen-content">
+              <div class="resumen-label">Registros</div>
+              <div class="resumen-value">{{ getTotalRegistros() }}</div>
+            </div>
+          </div>
+
+          <div class="resumen-item">
+            <ion-icon name="bag-outline" color="success"></ion-icon>
+            <div class="resumen-content">
+              <div class="resumen-label">Producción Total</div>
+              <div class="resumen-value">{{ formatearNumero(getTotalProduccion()) }} kg</div>
+            </div>
+          </div>
+
+          <div class="resumen-item">
+            <ion-icon name="cash-outline" color="warning"></ion-icon>
+            <div class="resumen-content">
+              <div class="resumen-label">Ingresos Totales</div>
+              <div class="resumen-value">{{ formatearMoneda(getTotalIngresos()) }}</div>
+            </div>
+          </div>
+
+          <div class="resumen-item">
+            <ion-icon name="trending-up-outline" color="tertiary"></ion-icon>
+            <div class="resumen-content">
+              <div class="resumen-label">Ganancia Total</div>
+              <div class="resumen-value">{{ formatearMoneda(getTotalGanancia()) }}</div>
+            </div>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Lista de Registros -->
+    <div class="registros-container" *ngIf="getTotalRegistros() > 0">
+      <ion-list>
+        <ion-item-group *ngFor="let registro of registrosFiltrados">
+          <ion-item-divider sticky>
+            <ion-label>{{ formatearFecha(registro.fecha) }}</ion-label>
+          </ion-item-divider>
+
+          <ion-item>
+            <ion-label>
+              <div class="registro-header">
+                <h2>{{ registro.producto }}</h2>
+                <ion-chip [color]="obtenerColorTipoCultivo(registro.tipoCultivo)" size="small">
+                  {{ registro.tipoCultivo }}
+                </ion-chip>
+              </div>
+              
+              <div class="registro-details">
+                <p>
+                  <ion-icon name="barbell-outline"></ion-icon>
+                  {{ formatearNumero(registro.cantidad) }} {{ registro.unidad }}
+                </p>
+                <p>
+                  <ion-icon name="cash-outline"></ion-icon>
+                  Ingresos: {{ formatearMoneda(registro.ingresos) }}
+                </p>
+                <p>
+                  <ion-icon name="calculator-outline"></ion-icon>
+                  Costo: {{ formatearMoneda(registro.costoTotal) }}
+                </p>
+                <p [class.ganancia-positiva]="registro.ingresos - registro.costoTotal > 0"
+                   [class.ganancia-negativa]="registro.ingresos - registro.costoTotal < 0">
+                  <ion-icon name="trending-up-outline"></ion-icon>
+                  {{ registro.ingresos - registro.costoTotal > 0 ? 'Ganancia' : 'Pérdida' }}: 
+                  {{ formatearMoneda(Math.abs(registro.ingresos - registro.costoTotal)) }}
+                </p>
+              </div>
+
+              <div class="registro-footer">
+                <small>
+                  <ion-icon name="time-outline"></ion-icon>
+                  Registrado: {{ formatearFechaRegistro(registro.fechaRegistro) }}
+                </small>
+              </div>
+            </ion-label>
+
+            <ion-buttons slot="end">
+              <ion-button 
+                color="danger" 
+                fill="clear" 
+                (click)="eliminarRegistro(registro)"
+                size="small">
+                <ion-icon name="trash-outline"></ion-icon>
+              </ion-button>
+            </ion-buttons>
+          </ion-item>
+        </ion-item-group>
+      </ion-list>
+    </div>
+
+    <!-- Estado Vacío -->
+    <div class="empty-state" *ngIf="getTotalRegistros() === 0 && !cargando">
+      <ion-icon name="file-tray-outline" size="large" color="medium"></ion-icon>
+      <ion-text color="medium">
+        <h3>No hay registros</h3>
+        <p>No se encontraron registros con los filtros aplicados.</p>
+        <p>Intenta cambiar los criterios de búsqueda o agregar nuevos registros.</p>
+      </ion-text>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <ion-text color="medium">
+      <p>Cargando registros...</p>
+    </ion-text>
   </div>
 </ion-content>
